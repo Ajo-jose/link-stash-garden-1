@@ -1,0 +1,186 @@
+/* ============================================================
+   CROWD — Design System foundations
+   The Crowd Group · global marketing agency
+   Colors + Type tokens. Import this file anywhere.
+   ============================================================ */
+
+/* ---------- Webfont: Aeonik ---------- */
+@font-face {
+  font-family: "Aeonik";
+  src: url("fonts/Aeonik-Thin.ttf") format("truetype");
+  font-weight: 100; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Aeonik";
+  src: url("fonts/Aeonik-Air.ttf") format("truetype");
+  font-weight: 200; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Aeonik";
+  src: url("fonts/Aeonik-ThinItalic.ttf") format("truetype");
+  font-weight: 100; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "Aeonik";
+  src: url("fonts/Aeonik-AirItalic.ttf") format("truetype");
+  font-weight: 200; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "Aeonik";
+  src: url("fonts/Aeonik-Light.ttf") format("truetype");
+  font-weight: 300; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Aeonik";
+  src: url("fonts/Aeonik-LightItalic.ttf") format("truetype");
+  font-weight: 300; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "Aeonik";
+  src: url("fonts/Aeonik-Regular.ttf") format("truetype");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Aeonik";
+  src: url("fonts/Aeonik-RegularItalic.ttf") format("truetype");
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "Aeonik";
+  src: url("fonts/Aeonik-Medium.ttf") format("truetype");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Aeonik";
+  src: url("fonts/Aeonik-BoldItalic.ttf") format("truetype");
+  font-weight: 700; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "Aeonik";
+  src: url("fonts/Aeonik-Black.ttf") format("truetype");
+  font-weight: 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Aeonik";
+  src: url("fonts/Aeonik-BlackItalic.ttf") format("truetype");
+  font-weight: 900; font-style: italic; font-display: swap;
+}
+
+:root {
+  /* ---------- Brand palette ---------- */
+  --crowd-ink:        #212434; /* navy — primary dark surface          */
+  --crowd-ink-deep:   #090A11; /* near-black — footer / deepest layer  */
+  --crowd-blue:       #0044D8; /* electric blue — primary action       */
+  --crowd-orange:     #FE5C0E; /* hot orange — energy accent / mascot  */
+  --crowd-amber:      #FFBA00; /* amber — highlights, "drag me" widgets */
+  --crowd-white:      #FFFFFF;
+
+  /* ---------- Neutrals ---------- */
+  --crowd-paper:      #F1F2F9; /* light section background              */
+  --crowd-muted:      #9A9BAC; /* secondary / inactive text            */
+  --crowd-line:       #E3E3E3; /* hairline divider on light            */
+  --crowd-line-2:     #C2C2C2; /* stronger divider on light            */
+  --crowd-line-cool:  #D7D7E8; /* cool lilac divider / chip fill       */
+  --crowd-sky:        #C7E4FF; /* pale blue glow tint                  */
+
+  /* ---------- Semantic surface / text ---------- */
+  --bg:        var(--crowd-ink);
+  --bg-deep:   var(--crowd-ink-deep);
+  --bg-light:  var(--crowd-paper);
+  --fg1:       var(--crowd-white);   /* primary text on dark           */
+  --fg2:       var(--crowd-muted);   /* secondary text                 */
+  --fg-ink:    var(--crowd-ink);     /* primary text on light          */
+  --accent:    var(--crowd-blue);
+  --accent-2:  var(--crowd-orange);
+  --accent-3:  var(--crowd-amber);
+
+  /* ---------- Type families ---------- */
+  --font-sans: "Aeonik", "Helvetica Neue", Arial, sans-serif;
+
+  /* ---------- Type scale (px @ 1440 desktop) ---------- */
+  --t-display:  90px;  /* hero headlines               */
+  --t-h1:       56px;  /* large module headlines       */
+  --t-h2:       32px;  /* section heads / list items   */
+  --t-h3:       30px;  /* card titles                  */
+  --t-body:     16px;  /* body / UI                    */
+  --t-small:    12px;  /* fine print                   */
+
+  --lh-display: 1.05;
+  --lh-head:    1.15;
+  --lh-body:    1.5;
+
+  /* eyebrow / label tracking */
+  --track-eyebrow: 0.1em;
+
+  /* ---------- Radii ---------- */
+  --r-pill:   999px;   /* buttons, chips               */
+  --r-card:   20px;    /* large media cards            */
+  --r-img:    10px;    /* portrait / thumbnail cards   */
+  --r-input:  27px;    /* fields & small buttons       */
+
+  /* ---------- Elevation ---------- */
+  --shadow-warm: 0 60px 75px -40px rgba(126,43,3,0.65); /* warm glow under hero media */
+  --shadow-card: 0 24px 48px -24px rgba(9,10,17,0.45);
+  --shadow-soft: 0 8px 24px -12px rgba(9,10,17,0.25);
+
+  /* ---------- Spacing (8pt base) ---------- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 16px; --sp-4: 24px;
+  --sp-5: 32px; --sp-6: 48px; --sp-7: 64px; --sp-8: 96px;
+  --gutter: 155px; /* desktop page margin on the 1440 grid */
+}
+
+/* ============================================================
+   Semantic type classes — apply directly or @extend in components
+   ============================================================ */
+.crowd-display {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--t-display);
+  line-height: var(--lh-display);
+  letter-spacing: -0.01em;
+}
+.crowd-h1 {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--t-h1);
+  line-height: var(--lh-display);
+}
+.crowd-h2 {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--t-h2);
+  line-height: var(--lh-head);
+}
+.crowd-h3 {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--t-h3);
+  line-height: 1.25;
+}
+.crowd-body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+}
+.crowd-label {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+}
+/* Eyebrow — always prefixed with an em dash, e.g. "— Services" */
+.crowd-eyebrow {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--t-body);
+  line-height: 1;
+  letter-spacing: var(--track-eyebrow);
+  text-transform: none;
+}
+.crowd-small {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+}
