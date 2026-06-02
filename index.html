@@ -11,6 +11,46 @@
     #__bundler_thumbnail svg { width: 100%; height: 100%; object-fit: contain; }
     #__bundler_placeholder { color: #999; font-size: 14px; }
   </style>
+  <!-- Strip SRI integrity attrs from blob: scripts so they load in all browsers -->
+  <script>
+    (function() {
+      // Patch setAttribute so that when the bundler copies attributes onto
+      // freshly-created <script> elements, integrity is skipped for blob: srcs.
+      var _orig = Element.prototype.setAttribute;
+      var pendingIntegrity = new WeakMap();
+      Element.prototype.setAttribute = function(name, value) {
+        if (this.tagName === 'SCRIPT') {
+          if (name === 'integrity') {
+            // Defer: store it but only apply after we know the src
+            pendingIntegrity.set(this, value);
+            return;
+          }
+          if (name === 'src') {
+            _orig.call(this, name, value);
+            // Now decide: if blob src, discard pending integrity
+            if (!value.startsWith('blob:') && pendingIntegrity.has(this)) {
+              _orig.call(this, 'integrity', pendingIntegrity.get(this));
+            }
+            pendingIntegrity.delete(this);
+            return;
+          }
+        }
+        return _orig.apply(this, arguments);
+      };
+      // MutationObserver safety net: strip integrity from any blob: script that slips through
+      var obs = new MutationObserver(function(muts) {
+        muts.forEach(function(m) {
+          m.addedNodes.forEach(function(n) {
+            if (n.tagName === 'SCRIPT' && n.src && n.src.startsWith('blob:') && n.integrity) {
+              n.removeAttribute('integrity');
+              n.removeAttribute('crossorigin');
+            }
+          });
+        });
+      });
+      obs.observe(document.documentElement, { childList: true, subtree: true });
+    })();
+  </script>
   <noscript>
     <style>#__bundler_loading { display: none; }</style>
     <div style="position:fixed;bottom:12px;left:12px;font:13px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;color:#999;background:rgba(255,255,255,0.9);padding:6px 12px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,0.08);z-index:10000;">
