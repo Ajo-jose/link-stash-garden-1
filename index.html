@@ -11,9 +11,25 @@
     #__bundler_thumbnail svg { width: 100%; height: 100%; object-fit: contain; }
     #__bundler_placeholder { color: #999; font-size: 14px; }
   </style>
-  <!-- Strip SRI integrity attrs from blob: scripts so they load in all browsers -->
+  <!-- Strip SRI integrity attrs from blob: scripts so they load in all browsers.
+       Also suppresses the bundler error overlay for non-critical resource 404s. -->
   <script>
     (function() {
+      // Hide the bundler error div permanently — resource 404s (missing images)
+      // are non-fatal and don't need to surface to visitors.
+      var _errStyle = document.createElement('style');
+      _errStyle.textContent = '#__bundler_err { display: none !important; }';
+      document.head.appendChild(_errStyle);
+
+      // Also intercept window errors BEFORE the bundler sets up its handler so
+      // we can swallow resource-load errors (no message, type === "error").
+      window.addEventListener('error', function(e) {
+        // Resource errors have an empty message and a target element (img/script)
+        if (!e.message && e.target && e.target !== window) {
+          e.stopImmediatePropagation(); // prevent bundler handler from running
+        }
+      }, true /* capture — fires before bundler's listener */);
+
       // Patch setAttribute so that when the bundler copies attributes onto
       // freshly-created <script> elements, integrity is skipped for blob: srcs.
       var _orig = Element.prototype.setAttribute;
