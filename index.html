@@ -59,6 +59,391 @@
   </noscript>
 </head>
 <body>
+<!-- ═══════════════════════════════════════════════════════════════════════
+     GESTURE NAVIGATION SYSTEM
+     Runs on window scope — survives document.documentElement.replaceWith().
+     Lazy-loads MediaPipe only after explicit user consent.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<script>
+(function () {
+  'use strict';
+
+  /* ── Config ──────────────────────────────────────────────────────────── */
+  var CFG = {
+    scrollSensitivity : 9,      // px scroll per unit hand Δy
+    swipeThreshold    : 0.038,  // normalised y-vel for fast-swipe
+    pauseVelThreshold : 0.004,  // max vel to qualify for pause
+    pauseDuration     : 900,    // ms open-palm hold to enter PAUSED
+    momentumDecay     : 0.91,   // inertia decay per frame
+    mpBase            : 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915',
+    camUtilsSrc       : 'https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js',
+  };
+
+  /* ── State ───────────────────────────────────────────────────────────── */
+  var gstate      = 'IDLE'; // IDLE | TRACKING | PAUSED
+  var prevWristY  = null;
+  var vel         = 0;
+  var momentum    = 0;
+  var momId       = null;
+  var pauseTimer  = null;
+  var pulses      = [];
+  var active      = false;
+
+  /* ── DOM refs (created dynamically, survive replaceWith) ─────────────── */
+  var consentEl, hudEl, skelCanvas, skelCtx, pulseCanvas, pulseCtx;
+  var statusEl, videoEl, cursorEl;
+
+  /* ── Finger tip indices ──────────────────────────────────────────────── */
+  var TIPS = [4,8,12,16,20];
+  var CONN = [
+    [0,1],[1,2],[2,3],[3,4],
+    [0,5],[5,6],[6,7],[7,8],
+    [0,9],[9,10],[10,11],[11,12],
+    [0,13],[13,14],[14,15],[15,16],
+    [0,17],[17,18],[18,19],[19,20],
+    [5,9],[9,13],[13,17]
+  ];
+
+  /* ── Styles injected once ─────────────────────────────────────────────── */
+  function injectStyles() {
+    if (document.getElementById('__gs_styles')) return;
+    var s = document.createElement('style');
+    s.id = '__gs_styles';
+    s.textContent = [
+      /* consent button */
+      '#__gs_consent{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);z-index:99200;animation:__gs_bob 3s ease-in-out infinite;}',
+      '@keyframes __gs_bob{0%,100%{transform:translateX(-50%) translateY(0);opacity:.82}50%{transform:translateX(-50%) translateY(-7px);opacity:1}}',
+      '#__gs_btn{display:inline-flex;align-items:center;gap:11px;padding:13px 24px;background:rgba(0,68,216,.12);border:1px solid rgba(127,160,255,.38);border-radius:999px;color:rgba(255,255,255,.92);font-family:"Aeonik",sans-serif;font-size:13.5px;letter-spacing:.07em;cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 36px rgba(0,68,216,.22),0 3px 14px rgba(0,0,0,.35);transition:all .3s ease;}',
+      '#__gs_btn:hover{background:rgba(0,68,216,.28);border-color:rgba(127,160,255,.65);box-shadow:0 0 60px rgba(0,68,216,.45),0 4px 22px rgba(0,0,0,.4);transform:scale(1.05);}',
+      '#__gs_btn svg{opacity:.78;flex:none;}',
+      /* HUD */
+      '#__gs_hud{position:fixed;bottom:22px;right:22px;z-index:99200;display:flex;flex-direction:column;align-items:flex-end;gap:8px;opacity:0;transform:translateY(18px);transition:opacity .55s,transform .55s;pointer-events:none;}',
+      '#__gs_hud.on{opacity:1;transform:translateY(0);}',
+      '#__gs_skel{display:block;width:190px;height:143px;border-radius:13px;border:1px solid rgba(127,160,255,.2);background:rgba(5,6,12,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}',
+      '#__gs_status{font-family:"Aeonik",ui-monospace,monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:rgba(127,160,255,.85);padding:5px 11px;background:rgba(5,6,12,.6);border-radius:999px;border:1px solid rgba(127,160,255,.15);}',
+      /* pulse overlay */
+      '#__gs_pulse{position:fixed;inset:0;pointer-events:none;z-index:98800;}',
+      /* AI cursor dot */
+      '#__gs_cursor{position:fixed;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle,#b0c8ff 0%,#0044D8 60%,transparent 100%);box-shadow:0 0 18px rgba(127,160,255,.95),0 0 42px rgba(0,68,216,.5);pointer-events:none;z-index:99300;transform:translate(-50%,-50%);display:none;transition:width .18s,height .18s,box-shadow .18s;}',
+      '#__gs_cursor.on{display:block;}',
+      '#__gs_cursor.palm{width:22px;height:22px;background:radial-gradient(circle,#ffe680 0%,#FFBA00 55%,transparent 100%);box-shadow:0 0 26px rgba(255,186,0,.95),0 0 55px rgba(254,92,14,.5);}',
+      /* glow effects on page elements */
+      '.__gs_glow .orbit{border-color:rgba(127,160,255,.45)!important;transition:border-color .3s;}',
+      '.__gs_glow .core-glow{box-shadow:0 0 130px rgba(0,68,216,.95),inset -20px -28px 60px rgba(0,0,0,.6),inset 14px 18px 40px rgba(207,224,255,.45)!important;}',
+      '.__gs_scroll .orbit{animation-duration:10s!important;}',
+    ].join('\n');
+    document.head.appendChild(s);
+  }
+
+  /* ── Consent UI ──────────────────────────────────────────────────────── */
+  function createConsent() {
+    injectStyles();
+    consentEl = document.createElement('div');
+    consentEl.id = '__gs_consent';
+    consentEl.innerHTML =
+      '<button id="__gs_btn">' +
+      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M18 11V6a2 2 0 0 0-4 0v5"/>' +
+      '<path d="M14 10V4a2 2 0 0 0-4 0v6"/>' +
+      '<path d="M10 10.5V6a2 2 0 0 0-4 0v8"/>' +
+      '<path d="M6 14l-1.5-1.5a1.5 1.5 0 0 0-2.12 2.12L6 18a6 6 0 0 0 12 0v-5a2 2 0 0 0-4-2"/>' +
+      '</svg>' +
+      'Enable Gesture Navigation</button>';
+    document.body.appendChild(consentEl);
+    document.getElementById('__gs_btn').addEventListener('click', onConsent);
+  }
+
+  /* ── HUD + overlays ──────────────────────────────────────────────────── */
+  function createHUD() {
+    injectStyles();
+
+    // Skeleton mini-canvas
+    skelCanvas = document.createElement('canvas');
+    skelCanvas.id = '__gs_skel';
+    skelCanvas.width = 190; skelCanvas.height = 143;
+    skelCtx = skelCanvas.getContext('2d');
+
+    statusEl = document.createElement('div');
+    statusEl.id = '__gs_status';
+    statusEl.textContent = '● READY';
+
+    hudEl = document.createElement('div');
+    hudEl.id = '__gs_hud';
+    hudEl.appendChild(statusEl);
+    hudEl.appendChild(skelCanvas);
+    document.body.appendChild(hudEl);
+    setTimeout(function(){ hudEl.classList.add('on'); }, 80);
+
+    // Full-page pulse canvas
+    pulseCanvas = document.createElement('canvas');
+    pulseCanvas.id = '__gs_pulse';
+    resizePulse();
+    pulseCtx = pulseCanvas.getContext('2d');
+    document.body.appendChild(pulseCanvas);
+    window.addEventListener('resize', resizePulse);
+
+    // AI cursor dot
+    cursorEl = document.createElement('div');
+    cursorEl.id = '__gs_cursor';
+    document.body.appendChild(cursorEl);
+  }
+
+  function resizePulse() {
+    if (!pulseCanvas) return;
+    pulseCanvas.width  = window.innerWidth;
+    pulseCanvas.height = window.innerHeight;
+  }
+
+  /* ── Consent handler ─────────────────────────────────────────────────── */
+  function onConsent() {
+    var btn = document.getElementById('__gs_btn');
+    if (btn) { btn.textContent = 'Starting camera…'; btn.style.pointerEvents = 'none'; }
+
+    navigator.mediaDevices.getUserMedia({ video: { width:640, height:480, facingMode:'user' } })
+      .then(function(stream) {
+        videoEl = document.createElement('video');
+        videoEl.srcObject = stream;
+        videoEl.playsInline = true;
+        videoEl.muted = true;
+        videoEl.style.cssText = 'position:fixed;opacity:0;pointer-events:none;width:1px;height:1px;top:0;left:0;';
+        document.body.appendChild(videoEl);
+        return videoEl.play().then(function(){ return loadMediaPipe(); });
+      })
+      .then(function() {
+        if (consentEl) consentEl.style.display = 'none';
+        createHUD();
+        active = true;
+        startTracking();
+      })
+      .catch(function(err) {
+        if (btn) { btn.textContent = '⚠ Camera denied — try again'; btn.style.pointerEvents = ''; }
+        console.warn('[gesture] camera error:', err);
+      });
+  }
+
+  /* ── MediaPipe loader ────────────────────────────────────────────────── */
+  function loadScript(src) {
+    return new Promise(function(resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  function loadMediaPipe() {
+    return loadScript(CFG.mpBase + '/hands.js')
+      .then(function(){ return loadScript(CFG.camUtilsSrc); });
+  }
+
+  /* ── Hand tracking ───────────────────────────────────────────────────── */
+  function startTracking() {
+    var hands = new Hands({ locateFile: function(f){ return CFG.mpBase + '/' + f; } });
+    hands.setOptions({ maxNumHands:1, modelComplexity:1, minDetectionConfidence:.72, minTrackingConfidence:.55 });
+    hands.onResults(onResults);
+
+    var camera = new Camera(videoEl, {
+      onFrame: function() { return hands.send({ image: videoEl }); },
+      width: 640, height: 480
+    });
+    camera.start();
+  }
+
+  /* ── Open-palm detection ─────────────────────────────────────────────── */
+  function isOpenPalm(lm) {
+    var ext = 0;
+    // Thumb: horizontal spread
+    if (Math.abs(lm[4].x - lm[2].x) > 0.075) ext++;
+    // Fingers: tip.y < pip.y  (tip higher than second knuckle = extended)
+    [[8,6],[12,10],[16,14],[20,18]].forEach(function(p){
+      if (lm[p[0]].y < lm[p[1]].y - 0.038) ext++;
+    });
+    return ext >= 4;
+  }
+
+  /* ── Result callback ─────────────────────────────────────────────────── */
+  function onResults(results) {
+    // Clear canvases
+    if (pulseCtx) pulseCtx.clearRect(0, 0, pulseCanvas.width, pulseCanvas.height);
+    if (skelCtx)  drawSkelBg();
+
+    if (!results.multiHandLandmarks || !results.multiHandLandmarks.length) {
+      prevWristY = null; vel = 0;
+      setStatus('SCANNING');
+      setCursor(null, false);
+      document.documentElement.classList.remove('__gs_glow','__gs_scroll');
+      return;
+    }
+
+    var lm     = results.multiHandLandmarks[0];
+    var palm   = isOpenPalm(lm);
+    var wristY = lm[0].y;
+
+    // Velocity (normalised, positive = hand moved DOWN)
+    var dy = (prevWristY !== null) ? wristY - prevWristY : 0;
+    prevWristY = wristY;
+    vel = vel * 0.55 + dy * 0.45;
+
+    // ── Pause state machine ──
+    if (palm && Math.abs(vel) < CFG.pauseVelThreshold) {
+      if (!pauseTimer && gstate !== 'PAUSED') {
+        pauseTimer = setTimeout(function(){
+          gstate = 'PAUSED';
+          clearMom();
+          setStatus('PAUSED');
+          document.documentElement.classList.remove('__gs_scroll');
+        }, CFG.pauseDuration);
+      }
+    } else {
+      clearTimeout(pauseTimer); pauseTimer = null;
+      if (gstate === 'PAUSED' && Math.abs(vel) > 0.012) gstate = 'TRACKING';
+    }
+
+    // ── Scroll ──
+    if (gstate !== 'PAUSED') {
+      var spd = Math.abs(vel);
+      if (spd > CFG.swipeThreshold) {
+        // Fast swipe → momentum
+        momentum = vel * window.innerHeight * CFG.scrollSensitivity * 2.6;
+        clearMom(); applyMom();
+        setStatus(vel > 0 ? '↓ FAST' : '↑ FAST');
+        document.documentElement.classList.add('__gs_scroll');
+      } else if (spd > 0.004) {
+        window.scrollBy({ top: vel * window.innerHeight * CFG.scrollSensitivity, behavior:'instant' });
+        setStatus(vel > 0 ? '↓ SCROLL' : '↑ SCROLL');
+        document.documentElement.classList.add('__gs_scroll');
+      } else {
+        setStatus(palm ? 'OPEN PALM' : '● TRACKING');
+        document.documentElement.classList.remove('__gs_scroll');
+      }
+      gstate = 'TRACKING';
+    }
+
+    // ── Glow ──
+    document.documentElement.classList.add('__gs_glow');
+
+    // ── Draw ──
+    drawSkel(lm);
+    drawPulses(lm, palm);
+    setCursor(lm[8], palm);
+    driveParticles(lm);
+  }
+
+  /* ── Momentum ────────────────────────────────────────────────────────── */
+  function applyMom() {
+    if (Math.abs(momentum) < 0.8) { momId = null; return; }
+    window.scrollBy({ top: momentum, behavior:'instant' });
+    momentum *= CFG.momentumDecay;
+    momId = requestAnimationFrame(applyMom);
+  }
+  function clearMom() {
+    if (momId) { cancelAnimationFrame(momId); momId = null; }
+    momentum = 0;
+  }
+
+  /* ── Skeleton drawing ────────────────────────────────────────────────── */
+  function drawSkelBg() {
+    var ctx = skelCtx, W = 190, H = 143;
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle = 'rgba(127,160,255,.055)';
+    ctx.lineWidth = 1;
+    for (var x=0;x<W;x+=18){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke(); }
+    for (var y=0;y<H;y+=18){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke(); }
+  }
+
+  function drawSkel(lm) {
+    var ctx = skelCtx, W = 190, H = 143;
+    function px(l){ return (1-l.x)*W; }
+    function py(l){ return l.y*H; }
+
+    // Bones
+    ctx.lineWidth = 1.6;
+    CONN.forEach(function(c){
+      var a=lm[c[0]], b=lm[c[1]];
+      var g = ctx.createLinearGradient(px(a),py(a),px(b),py(b));
+      g.addColorStop(0,'rgba(0,68,216,.75)'); g.addColorStop(1,'rgba(127,160,255,.75)');
+      ctx.strokeStyle = g;
+      ctx.beginPath(); ctx.moveTo(px(a),py(a)); ctx.lineTo(px(b),py(b)); ctx.stroke();
+    });
+
+    // Joints
+    lm.forEach(function(l,i){
+      var tip = TIPS.indexOf(i) !== -1;
+      ctx.beginPath();
+      ctx.arc(px(l),py(l), tip?3.8:2.1, 0, Math.PI*2);
+      if (tip){ ctx.shadowBlur=10; ctx.shadowColor='#FFBA00'; ctx.fillStyle='rgba(255,186,0,.95)'; }
+      else    { ctx.shadowBlur=0;  ctx.fillStyle='rgba(127,160,255,.85)'; }
+      ctx.fill();
+    });
+    ctx.shadowBlur = 0;
+  }
+
+  /* ── Fingertip pulses ────────────────────────────────────────────────── */
+  function drawPulses(lm, palm) {
+    var ctx = pulseCtx, W = pulseCanvas.width, H = pulseCanvas.height;
+
+    // Spawn
+    TIPS.forEach(function(i){
+      var tip = lm[i];
+      var x = (1-tip.x)*W, y = tip.y*H;
+      if (Math.random() < (palm ? 0.55 : 0.28)) {
+        pulses.push({ x:x, y:y, r:4, maxR: palm?34:22, a:0.82, col: palm?'#FFBA00':'#7fa0ff' });
+      }
+    });
+
+    // Draw + age
+    for (var i=pulses.length-1;i>=0;i--) {
+      var p = pulses[i];
+      p.r  += 2.2;
+      p.a  -= 0.05;
+      if (p.a<=0 || p.r>p.maxR){ pulses.splice(i,1); continue; }
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.strokeStyle = p.col;
+      ctx.globalAlpha = p.a;
+      ctx.lineWidth   = 1.6;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ── AI cursor dot ───────────────────────────────────────────────────── */
+  function setCursor(tip, palm) {
+    if (!cursorEl) return;
+    if (!tip){ cursorEl.classList.remove('on','palm'); return; }
+    cursorEl.style.left = ((1-tip.x)*window.innerWidth)+'px';
+    cursorEl.style.top  = (tip.y*window.innerHeight)+'px';
+    cursorEl.classList.add('on');
+    cursorEl.classList.toggle('palm', !!palm);
+  }
+
+  /* ── Drive CrowdFX particle field with hand position ─────────────────── */
+  function driveParticles(lm) {
+    var fx = window.CrowdFX;
+    if (!fx) return;
+    var w = lm[0]; // wrist
+    fx.pointer.nx     = (1-w.x)*2-1;
+    fx.pointer.ny     = w.y*2-1;
+    fx.pointer.x      = (1-w.x)*window.innerWidth;
+    fx.pointer.y      = w.y*window.innerHeight;
+    fx.pointer.active = true;
+  }
+
+  /* ── Status ──────────────────────────────────────────────────────────── */
+  function setStatus(t) { if (statusEl) statusEl.textContent = '● '+t; }
+
+  /* ── Boot: wait for React root to have children ──────────────────────── */
+  function boot() {
+    setTimeout(createConsent, 900);
+  }
+
+  var _obs = new MutationObserver(function(){
+    var root = document.getElementById('root');
+    if (root && root.children.length > 0) { _obs.disconnect(); boot(); }
+  });
+  _obs.observe(document, { childList:true, subtree:true });
+
+})();
+</script>
   <div id="__bundler_thumbnail">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
     <rect width="100" height="100" fill="#05060c"></rect>
