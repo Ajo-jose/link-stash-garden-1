@@ -135,8 +135,6 @@
       /* HUD */
       '#__gs_hud{position:fixed;bottom:22px;right:22px;z-index:99200;display:flex;flex-direction:column;align-items:flex-end;gap:8px;opacity:0;transform:translateY(18px);transition:opacity .55s,transform .55s;pointer-events:none;}',
       '#__gs_hud.on{opacity:1;transform:translateY(0);}',
-      '#__gs_close{position:absolute;top:8px;left:8px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s;pointer-events:auto;}',
-      '#__gs_close:hover{background:rgba(254,92,14,.7);border-color:rgba(254,92,14,.9);color:#fff;}',
       '#__gs_skel{display:block;width:190px;height:143px;border-radius:13px;border:1px solid rgba(127,160,255,.2);background:rgba(5,6,12,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}',
       '#__gs_status{font-family:"Aeonik",ui-monospace,monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:rgba(127,160,255,.85);padding:5px 11px;background:rgba(5,6,12,.6);border-radius:999px;border:1px solid rgba(127,160,255,.15);}',
       /* pulse overlay */
@@ -185,16 +183,8 @@
     statusEl.id = '__gs_status';
     statusEl.textContent = '● READY';
 
-    var closeBtn = document.createElement('button');
-    closeBtn.id = '__gs_close';
-    closeBtn.title = 'Close gesture navigation';
-    closeBtn.innerHTML = '&#x2715;';
-    closeBtn.addEventListener('click', shutdown);
-
     hudEl = document.createElement('div');
     hudEl.id = '__gs_hud';
-    hudEl.style.position = 'relative';
-    hudEl.appendChild(closeBtn);
     hudEl.appendChild(statusEl);
     hudEl.appendChild(skelCanvas);
     document.body.appendChild(hudEl);
@@ -458,21 +448,6 @@
 
   /* ── Status ──────────────────────────────────────────────────────────── */
   function setStatus(t) { if (statusEl) statusEl.textContent = '● '+t; }
-
-  /* ── Shutdown ────────────────────────────────────────────────────────── */
-  function shutdown() {
-    active = false;
-    // Stop webcam
-    if (videoEl && videoEl.srcObject) {
-      videoEl.srcObject.getTracks().forEach(function(t){ t.stop(); });
-    }
-    // Remove HUD, pulse canvas, cursor
-    [hudEl, pulseCanvas, cursorEl].forEach(function(el){ if (el && el.parentNode) el.parentNode.removeChild(el); });
-    // Remove page effects
-    document.documentElement.classList.remove('__gs_glow','__gs_scroll');
-    // Show consent button again
-    createConsent();
-  }
 
   /* ── Boot: wait for React root to have children ──────────────────────── */
   function boot() {
