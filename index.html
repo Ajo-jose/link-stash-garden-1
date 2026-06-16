@@ -397,29 +397,31 @@
   function drawPulses(lm, palm) {
     var ctx = pulseCtx, W = pulseCanvas.width, H = pulseCanvas.height;
     var col = palm ? '#FFBA00' : '#7fa0ff';
-    var glowCol = palm ? 'rgba(255,186,0,0.18)' : 'rgba(127,160,255,0.18)';
+    var glowCol = palm ? 'rgba(255,186,0,0.15)' : 'rgba(127,160,255,0.15)';
 
-    // Single static glow circle at index fingertip only — no trails, no animation
-    var tip = lm[8];
-    var x = (1 - tip.x) * W;
-    var y = tip.y * H;
+    // Static dot at each of the 5 fingertips — no trails, no animation
+    TIPS.forEach(function(i) {
+      var tip = lm[i];
+      var x = (1 - tip.x) * W;
+      var y = tip.y * H;
 
-    // Outer soft glow
-    var grad = ctx.createRadialGradient(x, y, 0, x, y, 22);
-    grad.addColorStop(0, glowCol);
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.beginPath();
-    ctx.arc(x, y, 22, 0, Math.PI * 2);
-    ctx.fillStyle = grad;
-    ctx.fill();
+      // Soft glow halo
+      var grad = ctx.createRadialGradient(x, y, 0, x, y, 18);
+      grad.addColorStop(0, glowCol);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.beginPath();
+      ctx.arc(x, y, 18, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
 
-    // Solid inner dot
-    ctx.beginPath();
-    ctx.arc(x, y, 5, 0, Math.PI * 2);
-    ctx.fillStyle = col;
-    ctx.globalAlpha = 0.9;
-    ctx.fill();
-    ctx.globalAlpha = 1;
+      // Solid dot
+      ctx.beginPath();
+      ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.globalAlpha = 0.88;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
   }
 
   /* ── AI cursor dot ───────────────────────────────────────────────────── */
