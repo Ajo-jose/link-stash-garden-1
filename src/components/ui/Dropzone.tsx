@@ -10,6 +10,7 @@ interface DropzoneProps {
   hint?: string
   className?: string
   accept?: Record<string, string[]>
+  anyFile?: boolean
 }
 
 export function Dropzone({
@@ -19,12 +20,13 @@ export function Dropzone({
   hint = 'PNG, JPEG, WebP — up to 25 files',
   className,
   accept = { 'image/*': [] },
+  anyFile = false,
 }: DropzoneProps) {
   const onDrop = useCallback((accepted: File[]) => {
     if (accepted.length) onFiles(accepted)
   }, [onFiles])
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, multiple, accept })
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, multiple, accept: anyFile ? undefined : accept })
 
   return (
     <div
