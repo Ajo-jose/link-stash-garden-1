@@ -24,7 +24,6 @@ const moduleComponents: Record<string, ReturnType<typeof lazy>> = {
   'logo-extractor': lazy(() => import('@/modules/logo-extractor/LogoExtractor')),
   'svg-converter': lazy(() => import('@/modules/svg-converter/SvgConverter')),
   'quality-checker': lazy(() => import('@/modules/quality-checker/QualityChecker')),
-  mockup: lazy(() => import('@/modules/mockup/Mockup')),
   'device-mockup': lazy(() => import('@/modules/device-mockup/DeviceMockup')),
   'delivery-packager': lazy(() => import('@/modules/delivery-packager/DeliveryPackager')),
 }
