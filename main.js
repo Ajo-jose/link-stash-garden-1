@@ -81,6 +81,51 @@
   });
 
   /* ----------------------------------------------------------------------
+     Vimeo background embeds — same lazy-load + fade-in treatment as the
+     self-hosted videos above, for sections using a hosted embed instead.
+     ------------------------------------------------------------------- */
+
+  var lazyEmbedObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      var wrapper = entry.target;
+      var iframe = wrapper.querySelector("iframe[data-embed-src]");
+      if (iframe) {
+        var showReady = function () { wrapper.classList.add("is-ready"); };
+        var showFallback = function () { wrapper.classList.add("is-hidden"); };
+
+        // The iframe's own "load" fires even when the destination fails to
+        // resolve (blocked host, deleted video, offline) — it just tells us
+        // navigation finished, not that Vimeo actually rendered. Prefer the
+        // Player API's real "play" event; fall back to "load" if the API
+        // script itself didn't load, and always arm a timeout so a fully
+        // broken embed still reveals the gradient instead of a blank box.
+        var settled = false;
+        var markReady = function () { if (!settled) { settled = true; showReady(); } };
+        var markFallback = function () { if (!settled) { settled = true; showFallback(); } };
+
+        if (window.Vimeo && window.Vimeo.Player) {
+          var player = new window.Vimeo.Player(iframe);
+          player.on("play", markReady);
+          player.on("error", markFallback);
+        } else {
+          iframe.addEventListener("load", markReady);
+        }
+        iframe.addEventListener("error", markFallback);
+        setTimeout(markFallback, 8000);
+
+        iframe.src = iframe.getAttribute("data-embed-src");
+        iframe.removeAttribute("data-embed-src");
+      }
+      lazyEmbedObserver.unobserve(wrapper);
+    });
+  }, { rootMargin: "60% 0px" });
+
+  document.querySelectorAll("[data-embed]").forEach(function (wrapper) {
+    lazyEmbedObserver.observe(wrapper);
+  });
+
+  /* ----------------------------------------------------------------------
      Smooth scroll (Lenis) — desktop + motion-ok only
      ------------------------------------------------------------------- */
 
