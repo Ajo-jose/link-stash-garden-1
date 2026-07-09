@@ -2,6 +2,14 @@
    Al Marjan Island — Pitch Prototype
    ========================================================================== */
 
+@font-face{
+  font-family: 'Romie Ennismore';
+  src: url('assets/fonts/RomieEnnismoreRegular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root{
   --ink:        #0b1210;
   --ink-soft:   #101a17;
@@ -11,7 +19,7 @@
   --gold-soft:  #e4cd9c;
   --line:       rgba(239,232,219,0.18);
 
-  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-display: 'Romie Ennismore', 'Cormorant Garamond', Georgia, serif;
   --font-body:    'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
 
   --ease-out:   cubic-bezier(0.16, 1, 0.3, 1); /* expo.out, reused everywhere */
