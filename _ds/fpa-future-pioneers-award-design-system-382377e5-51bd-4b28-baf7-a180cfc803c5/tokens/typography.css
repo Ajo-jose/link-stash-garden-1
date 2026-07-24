@@ -1,0 +1,18 @@
+:root{
+--font-display:"29LT Bukra",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--font-wide:"29LT Bukra Wide","29LT Bukra",sans-serif;
+--text-hero:400 60px/86px var(--font-display);
+--text-hero-ls:-2.55px;
+--text-h2:400 50px/60px var(--font-display);
+--text-h2-ls:-2.55px;
+--text-h3:400 27px/37px var(--font-display);
+--text-h4:400 24px/37px var(--font-display);
+--text-nav:400 16px/1.5 var(--font-display);
+--text-body:400 15px/1.6 var(--font-display);
+--text-body-sm:400 14px/1.5 var(--font-display);
+--text-label:400 14px/1.5 var(--font-display);
+--text-label-ls:0px;
+--text-micro:400 11px/1.5 var(--font-display);
+--text-button:300 18px/24px var(--font-display);
+--text-footer:500 14px/1.54 var(--font-display);
+}
