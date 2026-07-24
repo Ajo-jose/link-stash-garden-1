@@ -417,9 +417,6 @@ function ParticipateSection(){
 
 function HowItWorks(){
   const steps=[["01","Register","Create your account and start your application."],["02","Submit","Share your project details and supporting materials."],["03","Review","Our jury evaluates every submission carefully."],["04","Win","Winners are announced at the annual ceremony."]];
-  const vidRef=useRef(null);
-  const [playing,setPlaying]=useState(false);
-  const toggle=()=>{ const v=vidRef.current; if(!v) return; if(playing){ v.pause(); } else { v.play(); } setPlaying(!playing); };
   return (
     <section id="how-it-works" className="wrap" style={{position:'relative',zIndex:1,background:'var(--fpa-navy)',paddingTop:100,paddingBottom:120,display:'grid',gridTemplateColumns:'1fr 1fr',gap:80,alignItems:'center'}}>
       <div>
@@ -433,42 +430,15 @@ function HowItWorks(){
           ))}
         </div>
       </div>
-      <div className="reveal" style={{position:'relative',borderRadius:'var(--radius-card)',overflow:'hidden',aspectRatio:'4/3',cursor:'pointer'}} onClick={toggle}>
-        <video ref={vidRef} src="uploads/magnific_the-twisted-ribbon-strand_LUxMO9XswO.mp4" muted loop autoPlay playsInline poster="assets/abstract-ribbon.png"
-          onError={(e)=>console.error('thumb video error', e.target.error)}
-          style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',background:'var(--fpa-navy)'}} />
-        <div style={{position:'absolute',inset:0,background:'rgba(17,24,33,.3)',display:'flex',alignItems:'center',justifyContent:'center'}}>
-          <div style={{width:72,height:72,borderRadius:'50%',background:'rgba(255,255,255,.9)',display:'flex',alignItems:'center',justifyContent:'center'}}>
-            {playing ? <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--fpa-navy)"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
-            : <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--fpa-navy)"><path d="M8 5v14l11-7z"/></svg>}
-          </div>
-        </div>
-      </div>
+      <div className="reveal" style={{position:'relative',borderRadius:'var(--radius-card)',overflow:'hidden',aspectRatio:'4/3',backgroundImage:'url(assets/abstract-ribbon.png)',backgroundSize:'cover',backgroundPosition:'center'}} />
     </section>
   );
 }
 
 function BigCTA(){
-  const bgRef=useRef(null);
-  useEffect(()=>{
-    let raf=null;
-    function onScroll(){
-      if(raf) return;
-      raf=requestAnimationFrame(()=>{
-        raf=null;
-        const el=bgRef.current; if(!el) return;
-        const r=el.getBoundingClientRect();
-        const mid=r.top+r.height/2-window.innerHeight/2;
-        el.style.backgroundPositionY=`${50+mid*0.03}%`;
-      });
-    }
-    window.addEventListener('scroll',onScroll,{passive:true});
-    onScroll();
-    return ()=>window.removeEventListener('scroll',onScroll);
-  },[]);
   return (
     <section id="cta" className="wrap" style={{paddingBottom:120}}>
-      <div ref={bgRef} className="reveal" style={{position:'relative',borderRadius:'var(--radius-card)',overflow:'hidden',padding:'100px 40px',textAlign:'center',backgroundImage:'linear-gradient(163deg, rgba(17,24,33,.75) 40%, rgba(17,24,33,.35) 100%), url(uploads/magnific_generate-9-different-angl_vum2eULa47.jpg)',backgroundSize:'cover',backgroundPosition:'center 50%'}}>
+      <div className="reveal liquid-glass" style={{position:'relative',borderRadius:'var(--radius-card)',overflow:'hidden',padding:'100px 40px',textAlign:'center',background:'var(--fpa-blue-glow-soft)',boxShadow:'inset 30px 4px 74px 0px var(--fpa-blue-glow)'}}>
         <h2 style={{marginBottom:16}}>Ready to lead the future?</h2>
         <p style={{color:'var(--text-secondary)',marginBottom:40}}>Applications for the 14th edition close October 30, 2025.</p>
         <span className="btn-glass"><PillButton label="Apply Now" /></span>
