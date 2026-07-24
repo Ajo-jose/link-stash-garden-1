@@ -366,38 +366,13 @@ function KeyStatsSection(){
 }
 
 function QuoteParallax(){
-  const wrapRef=useRef(null), bgRef=useRef(null), fgRef=useRef(null), photoRef=useRef(null);
-  useEffect(()=>{
-    const wrap=wrapRef.current;
-    let mx=0, my=0, sc=0;
-    function apply(){
-      if(bgRef.current) bgRef.current.style.transform=`translate(${mx*8}px, ${my*6+sc*.06}px)`;
-      if(photoRef.current) photoRef.current.style.transform=`translate(calc(-50% + ${mx*16}px), ${my*12+sc*.12}px)`;
-      if(fgRef.current) fgRef.current.style.transform=`translate(${mx*26}px, ${my*18+sc*.2}px)`;
-    }
-    function onMove(e){
-      const r=wrap.getBoundingClientRect();
-      mx=(e.clientX-r.left)/r.width-0.5;
-      my=(e.clientY-r.top)/r.height-0.5;
-      apply();
-    }
-    function onScroll(){
-      const r=wrap.getBoundingClientRect();
-      sc=window.innerHeight/2-(r.top+r.height/2);
-      apply();
-    }
-    document.addEventListener('mousemove',onMove);
-    window.addEventListener('scroll',onScroll,{passive:true});
-    onScroll();
-    return ()=>{ document.removeEventListener('mousemove',onMove); window.removeEventListener('scroll',onScroll); };
-  },[]);
   return (
-    <div ref={wrapRef} className="reveal-left" style={{position:'relative',height:640,overflow:'hidden',marginLeft:'clamp(-80px,-5.5vw,-24px)'}}>
-      <img ref={bgRef} src="assets/quote-mark.png" alt="" style={{position:'absolute',left:0,top:'-4%',height:'108%',width:'auto',zIndex:0,willChange:'transform'}} />
-      <div ref={photoRef} style={{position:'absolute',left:'50%',top:'16%',width:280,aspectRatio:'1/1',borderRadius:'var(--radius-card)',overflow:'hidden',zIndex:1,willChange:'transform'}}>
+    <div className="reveal-left" style={{position:'relative',height:640,marginLeft:'clamp(-80px,-5.5vw,-24px)'}}>
+      <img src="assets/quote-mark.png" alt="" style={{position:'absolute',left:0,top:0,height:'100%',width:'auto',zIndex:0,transform:'scaleX(-1)'}} />
+      <img src="assets/quote-mark.png" alt="" style={{position:'absolute',right:0,top:0,height:'100%',width:'auto',zIndex:0}} />
+      <div style={{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'46%',aspectRatio:'436/510',borderRadius:'var(--radius-card)',overflow:'hidden',zIndex:1,boxShadow:'0 30px 70px rgba(0,0,0,.4)'}}>
         <img src="assets/patron-photo.png" alt="H.H. Sheikha Bodour bint Sultan Al Qasimi" style={{width:'100%',height:'100%',objectFit:'cover'}} />
       </div>
-      <img ref={fgRef} src="assets/quote-mark-fg.png" alt="" style={{position:'absolute',left:0,top:'-4%',height:'108%',width:'auto',zIndex:2,willChange:'transform',pointerEvents:'none'}} />
     </div>
   );
 }
