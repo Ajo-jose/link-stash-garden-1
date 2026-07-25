@@ -365,22 +365,10 @@ function KeyStatsSection(){
   );
 }
 
-function QuoteParallax(){
-  return (
-    <div className="reveal-left" style={{position:'relative',height:640,marginLeft:'clamp(-80px,-5.5vw,-24px)'}}>
-      <img src="assets/quote-mark.png" alt="" style={{position:'absolute',left:0,top:0,height:'100%',width:'auto',zIndex:0,transform:'scaleX(-1)'}} />
-      <img src="assets/quote-mark.png" alt="" style={{position:'absolute',right:0,top:0,height:'100%',width:'auto',zIndex:0}} />
-      <div style={{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'46%',aspectRatio:'436/510',borderRadius:'var(--radius-card)',overflow:'hidden',zIndex:1,boxShadow:'0 30px 70px rgba(0,0,0,.4)'}}>
-        <img src="assets/patron-photo.png" alt="H.H. Sheikha Bodour bint Sultan Al Qasimi" style={{width:'100%',height:'100%',objectFit:'cover'}} />
-      </div>
-    </div>
-  );
-}
-
 function PatronSection(){
   return (
     <section className="wrap" style={{position:'relative',zIndex:1,paddingBottom:120,display:'grid',gridTemplateColumns:'1fr 1fr',gap:56,alignItems:'center'}}>
-      <QuoteParallax />
+      <img src="assets/patron-composition.png" alt="H.H. Sheikha Bodour bint Sultan Al Qasimi" className="reveal-left" style={{width:'100%',height:'auto',marginLeft:'clamp(-80px,-5.5vw,-24px)'}} />
       <div className="reveal-right">
         <h2 style={{marginBottom:20}}>Patron, H.H. Sheikha Bodour bint Sultan Al Qasimi</h2>
         <p style={{color:'var(--text-secondary)',marginBottom:16,maxWidth:640}}>The 14th edition of the Future Pioneers Award by BEEAH is honored to have, for the third year, the patronage of H.H. Sheikha Bodour bint Sultan Al Qasimi, President of the American University of Sharjah. She has been a key figure in Sharjah&rsquo;s efforts to promote new strategic growth sectors, including creating an ecosystem for world-class entrepreneurship, fostering research and development, and forming strategic partnerships for sustainable development.</p>
