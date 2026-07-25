@@ -448,13 +448,13 @@ function ParallaxOrb(){
   );
 }
 
-function LottieIcon({path,size=56,align='flex-start'}){
+function LottieIcon({path,size=48}){
   const ref=useRef(null);
   useEffect(()=>{
     const anim=window.lottie.loadAnimation({container:ref.current,renderer:'svg',loop:true,autoplay:true,path});
     return ()=>anim.destroy();
   },[path]);
-  return <div style={{display:'flex',justifyContent:align,marginBottom:12}}><div ref={ref} style={{width:size,height:size}} /></div>;
+  return <div ref={ref} style={{width:size,height:size,flexShrink:0}} />;
 }
 
 function ParticipateSection(){
@@ -463,23 +463,27 @@ function ParticipateSection(){
     <section id="participate" style={{position:'relative',zIndex:1,background:'var(--fpa-navy)',width:'100vw',marginLeft:'calc(50% - 50vw)'}}>
       <div style={{position:'relative',minHeight:720,display:'flex',flexDirection:'column',padding:'100px 0 120px'}}>
         <SplitText text="Who can participate" style={{textAlign:'center',marginBottom:24,position:'relative',zIndex:1}} />
-        <div className="wrap" style={{position:'relative',zIndex:1,flex:1,display:'grid',gridTemplateColumns:'1fr 2fr 1fr',gap:100,alignItems:'center'}}>
+        <div className="wrap" style={{position:'relative',zIndex:1,flex:1,display:'grid',gridTemplateColumns:'1fr 2fr 1fr',gap:60,alignItems:'center'}}>
           <div style={{display:'flex',flexDirection:'column',justifyContent:'space-between',gap:60,zIndex:2}}>
             {groups.slice(0,2).map(([title,desc,icon],i)=>(
-              <div key={title} className="reveal" style={{transitionDelay:i*80+'ms'}}>
+              <div key={title} className="reveal" style={{transitionDelay:i*80+'ms',display:'flex',gap:16,alignItems:'flex-start'}}>
                 <LottieIcon path={icon} />
-                <h3 style={{fontSize:20,marginBottom:8}}>{title}</h3>
-                <p style={{color:'var(--text-secondary)',fontSize:14}}>{desc}</p>
+                <div>
+                  <h3 style={{fontSize:20,marginBottom:8,color:'var(--fpa-label-cyan)'}}>{title}</h3>
+                  <p style={{color:'var(--text-secondary)',fontSize:14}}>{desc}</p>
+                </div>
               </div>
             ))}
           </div>
           <ParallaxOrb />
-          <div style={{display:'flex',flexDirection:'column',justifyContent:'space-between',gap:60,alignItems:'flex-end',textAlign:'right',zIndex:2}}>
+          <div style={{display:'flex',flexDirection:'column',justifyContent:'space-between',gap:60,zIndex:2}}>
             {groups.slice(2,4).map(([title,desc,icon],i)=>(
-              <div key={title} className="reveal" style={{transitionDelay:(i+2)*80+'ms'}}>
-                <LottieIcon path={icon} align="flex-end" />
-                <h3 style={{fontSize:20,marginBottom:8}}>{title}</h3>
-                <p style={{color:'var(--text-secondary)',fontSize:14}}>{desc}</p>
+              <div key={title} className="reveal" style={{transitionDelay:(i+2)*80+'ms',display:'flex',gap:16,alignItems:'flex-start',justifyContent:'space-between'}}>
+                <div>
+                  <h3 style={{fontSize:20,marginBottom:8,color:'var(--fpa-label-cyan)'}}>{title}</h3>
+                  <p style={{color:'var(--text-secondary)',fontSize:14}}>{desc}</p>
+                </div>
+                <LottieIcon path={icon} />
               </div>
             ))}
           </div>
