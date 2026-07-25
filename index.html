@@ -430,24 +430,21 @@ function PrizeSection(){
 function ParallaxOrb(){
   const bgRef=useRef(null), fgRef=useRef(null), wrapRef=useRef(null);
   useEffect(()=>{
-    const wrap=wrapRef.current;
-    function apply(x){
-      if(bgRef.current) bgRef.current.style.transform=`translate(calc(-50% + ${x*15}px), -50%)`;
-      if(fgRef.current) fgRef.current.style.transform=`translate(calc(-50% + ${x*30}px), -50%)`;
+    function onScroll(){
+      const r=wrapRef.current.getBoundingClientRect();
+      const offset=r.top;
+      if(bgRef.current) bgRef.current.style.transform=`translateY(${offset*0.3}px)`;
+      if(fgRef.current) fgRef.current.style.transform=`translateY(${offset*0.7}px)`;
     }
-    function onMove(e){
-      const r=wrap.getBoundingClientRect();
-      const x=(e.clientX-r.left)/r.width-0.5;
-      apply(x);
-    }
-    apply(0);
-    document.addEventListener('mousemove',onMove);
-    return ()=>document.removeEventListener('mousemove',onMove);
+    window.addEventListener('scroll',onScroll,{passive:true});
+    onScroll();
+    return ()=>window.removeEventListener('scroll',onScroll);
   },[]);
   return (
-    <div ref={wrapRef} style={{position:'absolute',inset:0,overflow:'hidden',zIndex:0,pointerEvents:'none'}}>
-      <img ref={bgRef} src="uploads/background.jpg" alt="" style={{position:'absolute',left:'50%',top:'50%',width:'100%',height:'100%',objectFit:'cover'}} />
-      <img ref={fgRef} src="uploads/foreground.png" alt="" style={{position:'absolute',left:'50%',top:'50%',width:'100%',height:'100%',objectFit:'contain'}} />
+    <div ref={wrapRef} style={{position:'absolute',inset:0,pointerEvents:'none'}}>
+      <img ref={bgRef} src="uploads/background.jpg" alt="" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',zIndex:1,willChange:'transform'}} />
+      <img ref={fgRef} src="uploads/foreground.png" alt="" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',zIndex:2,willChange:'transform'}} />
+      <div style={{position:'absolute',inset:0,zIndex:3,background:'radial-gradient(circle at center, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.7) 100%)'}} />
     </div>
   );
 }
@@ -464,34 +461,32 @@ function LottieIcon({path,size=48}){
 function ParticipateSection(){
   const groups=[["Individuals","Innovators and change-makers working solo on bold ideas.","assets/icons/individual.json"],["Groups","Teams collaborating across disciplines toward shared impact.","assets/icons/group.json"],["Corporates","Companies driving sustainability at scale.","assets/icons/corporate.json"],["Schools & Universities","Students and academic institutions shaping tomorrow.","assets/icons/school.json"]];
   return (
-    <section id="participate" style={{position:'relative',zIndex:1,background:'var(--fpa-navy)',width:'100vw',marginLeft:'calc(50% - 50vw)'}}>
-      <div style={{position:'relative',minHeight:720,display:'flex',flexDirection:'column',padding:'100px 0 120px'}}>
-        <ParallaxOrb />
-        <SplitText text="Who can participate" style={{textAlign:'center',marginBottom:24,position:'relative',zIndex:1}} />
-        <div className="wrap" style={{position:'relative',zIndex:1,flex:1,display:'grid',gridTemplateColumns:'1fr 2fr 1fr',gap:60,alignItems:'center'}}>
-          <div style={{display:'flex',flexDirection:'column',justifyContent:'space-between',gap:60,zIndex:2}}>
-            {groups.slice(0,2).map(([title,desc,icon],i)=>(
-              <div key={title} className="reveal" style={{transitionDelay:i*80+'ms',display:'flex',gap:16,alignItems:'flex-start'}}>
-                <LottieIcon path={icon} />
-                <div>
-                  <h3 style={{fontSize:20,marginBottom:8,color:'var(--fpa-label-cyan)'}}>{title}</h3>
-                  <p style={{color:'var(--text-secondary)',fontSize:14}}>{desc}</p>
-                </div>
+    <section id="participate" style={{position:'relative',overflow:'hidden',zIndex:1,background:'var(--fpa-navy)',width:'100vw',marginLeft:'calc(50% - 50vw)',minHeight:700,display:'flex',flexDirection:'column',padding:'120px 0'}}>
+      <ParallaxOrb />
+      <SplitText text="Who can participate" style={{textAlign:'center',marginBottom:24,position:'relative',zIndex:4}} />
+      <div className="wrap" style={{position:'relative',zIndex:4,flex:1,display:'grid',gridTemplateColumns:'1fr 2fr 1fr',gap:60,alignItems:'center'}}>
+        <div style={{display:'flex',flexDirection:'column',justifyContent:'space-between',gap:60}}>
+          {groups.slice(0,2).map(([title,desc,icon],i)=>(
+            <div key={title} className="reveal" style={{transitionDelay:i*80+'ms',display:'flex',gap:16,alignItems:'flex-start'}}>
+              <LottieIcon path={icon} />
+              <div>
+                <h3 style={{fontSize:20,marginBottom:8,color:'var(--fpa-label-cyan)'}}>{title}</h3>
+                <p style={{color:'var(--text-secondary)',fontSize:14}}>{desc}</p>
               </div>
-            ))}
-          </div>
-          <div />
-          <div style={{display:'flex',flexDirection:'column',justifyContent:'space-between',gap:60,zIndex:2}}>
-            {groups.slice(2,4).map(([title,desc,icon],i)=>(
-              <div key={title} className="reveal" style={{transitionDelay:(i+2)*80+'ms',display:'flex',gap:16,alignItems:'flex-start',justifyContent:'space-between'}}>
-                <div>
-                  <h3 style={{fontSize:20,marginBottom:8,color:'var(--fpa-label-cyan)'}}>{title}</h3>
-                  <p style={{color:'var(--text-secondary)',fontSize:14}}>{desc}</p>
-                </div>
-                <LottieIcon path={icon} />
+            </div>
+          ))}
+        </div>
+        <div />
+        <div style={{display:'flex',flexDirection:'column',justifyContent:'space-between',gap:60}}>
+          {groups.slice(2,4).map(([title,desc,icon],i)=>(
+            <div key={title} className="reveal" style={{transitionDelay:(i+2)*80+'ms',display:'flex',gap:16,alignItems:'flex-start',justifyContent:'space-between'}}>
+              <div>
+                <h3 style={{fontSize:20,marginBottom:8,color:'var(--fpa-label-cyan)'}}>{title}</h3>
+                <p style={{color:'var(--text-secondary)',fontSize:14}}>{desc}</p>
               </div>
-            ))}
-          </div>
+              <LottieIcon path={icon} />
+            </div>
+          ))}
         </div>
       </div>
     </section>
