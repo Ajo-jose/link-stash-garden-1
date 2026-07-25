@@ -431,19 +431,23 @@ function ParallaxOrb(){
   const bgRef=useRef(null), fgRef=useRef(null), wrapRef=useRef(null);
   useEffect(()=>{
     const wrap=wrapRef.current;
+    function apply(x){
+      if(bgRef.current) bgRef.current.style.transform=`translate(calc(-50% + ${x*15}px), -50%)`;
+      if(fgRef.current) fgRef.current.style.transform=`translate(calc(-50% + ${x*30}px), -50%)`;
+    }
     function onMove(e){
       const r=wrap.getBoundingClientRect();
       const x=(e.clientX-r.left)/r.width-0.5;
-      if(bgRef.current) bgRef.current.style.transform=`translateX(${x*15}px)`;
-      if(fgRef.current) fgRef.current.style.transform=`translateX(${x*30}px)`;
+      apply(x);
     }
+    apply(0);
     document.addEventListener('mousemove',onMove);
     return ()=>document.removeEventListener('mousemove',onMove);
   },[]);
   return (
-    <div ref={wrapRef} style={{position:'relative',width:'100%',maxWidth:500,height:520,margin:'0 auto',overflow:'hidden'}}>
-      <img ref={bgRef} src="uploads/background.jpg" alt="" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'contain',transition:'transform .1s linear',pointerEvents:'none'}} />
-      <img ref={fgRef} src="uploads/foreground.png" alt="" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'contain',transition:'transform .1s linear',pointerEvents:'none'}} />
+    <div ref={wrapRef} style={{position:'absolute',inset:0,overflow:'hidden',zIndex:0,pointerEvents:'none'}}>
+      <img ref={bgRef} src="uploads/background.jpg" alt="" style={{position:'absolute',left:'50%',top:'50%',width:'min(60%,720px)',height:'auto',objectFit:'contain'}} />
+      <img ref={fgRef} src="uploads/foreground.png" alt="" style={{position:'absolute',left:'50%',top:'50%',width:'min(60%,720px)',height:'auto',objectFit:'contain'}} />
     </div>
   );
 }
@@ -462,6 +466,7 @@ function ParticipateSection(){
   return (
     <section id="participate" style={{position:'relative',zIndex:1,background:'var(--fpa-navy)',width:'100vw',marginLeft:'calc(50% - 50vw)'}}>
       <div style={{position:'relative',minHeight:720,display:'flex',flexDirection:'column',padding:'100px 0 120px'}}>
+        <ParallaxOrb />
         <SplitText text="Who can participate" style={{textAlign:'center',marginBottom:24,position:'relative',zIndex:1}} />
         <div className="wrap" style={{position:'relative',zIndex:1,flex:1,display:'grid',gridTemplateColumns:'1fr 2fr 1fr',gap:60,alignItems:'center'}}>
           <div style={{display:'flex',flexDirection:'column',justifyContent:'space-between',gap:60,zIndex:2}}>
@@ -475,7 +480,7 @@ function ParticipateSection(){
               </div>
             ))}
           </div>
-          <ParallaxOrb />
+          <div />
           <div style={{display:'flex',flexDirection:'column',justifyContent:'space-between',gap:60,zIndex:2}}>
             {groups.slice(2,4).map(([title,desc,icon],i)=>(
               <div key={title} className="reveal" style={{transitionDelay:(i+2)*80+'ms',display:'flex',gap:16,alignItems:'flex-start',justifyContent:'space-between'}}>
