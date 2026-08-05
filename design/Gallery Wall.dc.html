@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,400;0,6..72,500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;background:#100f0e;overflow:hidden;height:100%;}
+  ::selection{background:rgba(232,201,154,0.3);}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</helmet>
+<div style="position:relative;width:100vw;height:100vh;background:#100f0e;overflow:hidden;font-family:'Space Grotesk',sans-serif;cursor:none" ref="{{ rootRef }}">
+  <div ref="{{ mountRef }}" style="position:absolute;inset:0;"></div>
+
+  <div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(0,0,0,0.55) 100%);z-index:5"></div>
+
+  <sc-for list="{{ items }}" as="item" hint-placeholder-count="12">
+    <div ref="{{ item.setRef }}" style="position:absolute;left:0;top:0;transform:translate(-9999px,-9999px);opacity:0;pointer-events:none;white-space:nowrap;z-index:6;transition:opacity 0.25s ease">
+      <div style="font-family:'Newsreader',serif;font-size:12px;letter-spacing:0.06em;color:#f1ece2;font-weight:400">{{ item.client }}</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(241,236,226,0.55);margin-top:3px">{{ item.eyebrow }}</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;color:#e8c99a;margin-top:4px">{{ item.heroStat.value }} — {{ item.heroStat.label }}</div>
+    </div>
+  </sc-for>
+
+  <div ref="{{ cursorRef }}" style="position:fixed;left:0;top:0;width:56px;height:56px;margin-left:-28px;margin-top:-28px;border-radius:50%;border:1px solid rgba(241,236,226,0.6);display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:0.08em;color:#f1ece2;pointer-events:none;z-index:50;opacity:0;transition:opacity 0.2s ease,transform 0.15s ease">View</div>
+
+  <div style="position:absolute;top:0;right:36px;bottom:0;display:flex;align-items:center;z-index:20;pointer-events:none">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <sc-for list="{{ items }}" as="item" hint-placeholder-count="12">
+        <div ref="{{ item.setTickRef }}" style="width:4px;height:4px;border-radius:50%;background:rgba(241,236,226,0.28);transition:background 0.3s ease, transform 0.3s ease"></div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div ref="{{ introRef }}" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;pointer-events:none;background:#100f0e">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:0.12em;color:rgba(241,236,226,0.5);text-transform:uppercase;margin-bottom:18px">— Real Estate</div>
+    <div style="font-family:'Newsreader',serif;font-weight:300;font-style:italic;font-size:56px;color:#f1ece2;letter-spacing:0.01em">Collection, 2026</div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:11px;letter-spacing:0.08em;color:rgba(241,236,226,0.35);margin-top:36px;text-transform:uppercase">Scroll to Enter</div>
+  </div>
+
+  <div ref="{{ contactRef }}" style="position:absolute;right:0;top:0;bottom:0;width:420px;display:flex;flex-direction:column;justify-content:center;padding:0 90px 0 60px;opacity:0;pointer-events:none;transform:translateX(30px);transition:opacity 0.6s ease, transform 0.6s ease;z-index:15">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:0.12em;color:rgba(241,236,226,0.5);text-transform:uppercase;margin-bottom:20px">— Let's Talk</div>
+    <div style="font-family:'Newsreader',serif;font-size:34px;color:#f1ece2;font-weight:400;line-height:1.2;margin-bottom:28px">Got an idea?<br>Let's talk.</div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:14px;color:#f1ece2;margin-bottom:6px">Tom Berne — Managing Director (UAE)</div>
+    <a href="mailto:tom@thisiscrowd.com" style="font-family:'Space Grotesk',sans-serif;font-size:14px;color:#e8c99a;text-decoration:none;margin-bottom:4px;display:block">tom@thisiscrowd.com</a>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:14px;color:rgba(241,236,226,0.7)">+971 56 561 7393</div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:11px;letter-spacing:0.08em;color:rgba(241,236,226,0.35);margin-top:36px;text-transform:uppercase">thisiscrowd.com</div>
+  </div>
+
+  <sc-if value="{{ activeItem }}" hint-placeholder-val="{{ false }}">
+    <div ref="{{ overlayRef }}" style="position:absolute;inset:0;z-index:40;opacity:0;overflow-y:auto;background:linear-gradient(180deg, rgba(16,15,14,0) 0%, rgba(16,15,14,0.75) 18%, rgba(16,15,14,0.92) 40%, #100f0e 62%)">
+      <div style="min-height:56vh"></div>
+      <div style="max-width:900px;margin:0 auto;padding:0 60px 120px 60px;cursor:auto">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:11px;letter-spacing:0.1em;color:rgba(241,236,226,0.45);text-transform:uppercase;margin-bottom:14px">{{ activeItem.eyebrow }}</div>
+        <div style="font-family:'Newsreader',serif;font-size:52px;color:#f1ece2;font-weight:400;line-height:1.08;margin-bottom:16px">{{ activeItem.client }}</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:14px;letter-spacing:0.02em;color:rgba(241,236,226,0.6);margin-bottom:44px">{{ activeItem.tagline }}</div>
+
+        <sc-if value="{{ activeItem.hasResults }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:56px;flex-wrap:wrap;padding:28px 0;border-top:1px solid rgba(241,236,226,0.15);border-bottom:1px solid rgba(241,236,226,0.15);margin-bottom:48px">
+            <sc-for list="{{ activeItem.results }}" as="r" hint-placeholder-count="3">
+              <div>
+                <div style="font-family:'Newsreader',serif;font-size:32px;color:#e8c99a;font-weight:400">{{ r.value }}</div>
+                <div style="font-family:'Space Grotesk',sans-serif;font-size:12px;color:rgba(241,236,226,0.55);margin-top:6px;max-width:180px">{{ r.label }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <div style="display:flex;gap:44px;flex-wrap:wrap;margin-bottom:56px">
+          <div style="flex:1;min-width:280px">
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:11px;letter-spacing:0.1em;color:rgba(241,236,226,0.45);text-transform:uppercase;margin-bottom:16px">The Challenge</div>
+            <sc-for list="{{ activeItem.challenge }}" as="c" hint-placeholder-count="3">
+              <div style="font-family:'Newsreader',serif;font-size:16px;color:rgba(241,236,226,0.85);line-height:1.55;margin-bottom:12px">— {{ c }}</div>
+            </sc-for>
+          </div>
+          <div style="flex:1;min-width:280px">
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:11px;letter-spacing:0.1em;color:rgba(241,236,226,0.45);text-transform:uppercase;margin-bottom:16px">The Solution</div>
+            <sc-for list="{{ activeItem.solution }}" as="s" hint-placeholder-count="3">
+              <div style="font-family:'Newsreader',serif;font-size:16px;color:rgba(241,236,226,0.85);line-height:1.55;margin-bottom:12px">— {{ s }}</div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:14px;overflow-x:auto;padding-bottom:16px;margin-bottom:56px">
+          <sc-for list="{{ activeItem.tags }}" as="tag" hint-placeholder-count="4">
+            <div style="flex:0 0 auto;padding:10px 18px;border:1px solid rgba(241,236,226,0.2);border-radius:999px;font-family:'Space Grotesk',sans-serif;font-size:12px;color:rgba(241,236,226,0.7);white-space:nowrap">{{ tag }}</div>
+          </sc-for>
+        </div>
+
+        <button style="padding:16px 34px;border-radius:999px;border:1px solid #e8c99a;background:transparent;color:#e8c99a;font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:0.04em;cursor:pointer">Discuss a Project</button>
+      </div>
+
+      <button onClick="{{ closeDetail }}" style="position:fixed;top:40px;left:60px;background:none;border:none;color:rgba(241,236,226,0.7);font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:0.06em;cursor:pointer;display:flex;align-items:center;gap:8px;z-index:41">← Back to Wall</button>
+    </div>
+  </sc-if>
+
+  <div style="position:absolute;inset:0;pointer-events:none;z-index:45;opacity:0.045;mix-blend-mode:overlay;background-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/></filter><rect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/></svg>')"></div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const PALETTES = [
+  {bg:'#ece5d8', a:'#3a4048', b:'#7c8a6a', c:'#9c5a3c'},
+  {bg:'#e8ded0', a:'#232323', b:'#55666b', c:'#b98a3d'},
+  {bg:'#efe6d6', a:'#2c2a28', b:'#6b7a5a', c:'#a35d3e'},
+  {bg:'#e6ded2', a:'#4a5560', b:'#cbb994', c:'#8a4a2a'},
+  {bg:'#ece3d3', a:'#262422', b:'#8a9678', c:'#a8613f'}
+];
+
+const CASE_STUDIES = [
+  { client:'Miraggio', eyebrow:'Al Marjan Island, UAE — Branded Residences', size:'landscape',
+    heroStat:{value:'+7,000%', label:'ROAS'},
+    results:[{value:'7 units',label:'Sold in 8 weeks via Google Search'},{value:'+7k%',label:'Return-on-ad-spend (ROAS)'},{value:'30%',label:'Qualified direct leads'}],
+    tags:['Media Strategy','Paid Media Advertising','Reporting & Analytics'],
+    challenge:['Previous media efforts failed to generate qualified leads for the project.','Penetrating the highly saturated Al Marjan Island market during a period of unprecedented developer competition.','Overcoming market noise while maintaining a cost-effective CPL for a luxury-tier product.'],
+    solution:['Quickly turned around creative assets for the 20/80 payment plan to capitalise on a unique regional offer.','Prioritised Google Search for high-intent traffic and Meta for lifestyle storytelling.','Built a performance-focused landing page with a high-conversion enquiry form that mirrored the campaign\u2019s creative aesthetic.'] },
+  { client:'Maison Margiela Residences', eyebrow:'Dubai, UAE — 25 Bespoke Residences', size:'portrait',
+    heroStat:{value:'17.3m', label:'Campaign impressions'},
+    results:[{value:'40%',label:'Avg. Lead Qualification Rate'},{value:'17.3m',label:'Campaign Impressions'},{value:'10.4%',label:'Avg. CTR on Google Search'}],
+    tags:['Media Strategy','Paid Media Advertising','Reporting & Analytics'],
+    challenge:['Announce Maison Margiela\u2019s global entry into luxury real estate.','Translate the fashion house\u2019s avant-garde, couture-led design language into an architectural narrative.','Deploy a multi-channel campaign to drive UHNW engagement across 25 exclusive, bespoke residences.'],
+    solution:['Executed full-funnel digital activations across Meta, LinkedIn, Google Search, and Programmatic Display targeting UHNW individuals.','Produced rich multimedia creative assets highlighting the bespoke interior design, custom furniture, and architectural textures.','Integrated CRM lead tracking to ensure immediate routing for high-value prospect leads.'] },
+  { client:'Mr. C Residences', eyebrow:'Downtown Dubai, UAE — Branded Residences', size:'landscape',
+    heroStat:{value:'669', label:'Qualified leads'},
+    results:[{value:'Two',label:'Sales Offers + 19 Viewings Booked'},{value:'669',label:'Qualified Leads Obtained'},{value:'49%',label:'Avg. Lead Qualification Rate'}],
+    tags:['Media Strategy','Paid Media Advertising','Reporting & Analytics'],
+    challenge:['Alta Development needed a full-funnel digital strategy to launch Mr. C Residences Downtown in Dubai.','Stand out in a saturated real estate market by leveraging the prestige of the iconic Cipriani family legacy.','The sales team required a steady pipeline of highly qualified prospects rather than high-volume, low-intent inquiries.'],
+    solution:['Executed targeted ads across Meta, LinkedIn, Google Search, Programmatic, and Geofencing.','Re-engaged high-intent luxury buyers using retargeting and custom-audience messaging.','Integrated tracking directly with the client\u2019s CRM to monitor lead stages in real time.'] },
+  { client:'Royal Collection', eyebrow:'27 Units, 3 Penthouses, 3 Royal Villas — from AED 17m', size:'portrait',
+    heroStat:{value:'183%', label:'Uplift in MQLs'},
+    results:[{value:'183%',label:'Uplift in MQLs'},{value:'-55%',label:'Cost reduction in Cost-Per-Lead'},{value:'61.9k',label:'Website sessions'}],
+    tags:['Social Media, PR & Comms','Content Creation & Localisation','Media Strategy','Paid Media Advertising'],
+    challenge:['The development consists of 27 luxury units, 3 penthouses, and 3 royal villas, with prices starting from AED 17 million.','The marketing approach needed to be tailored to UHNWIs.','A partner with experience in luxury real estate was needed to position the properties for investor and broker audiences.'],
+    solution:['A full-funnel media strategy was implemented to target affluent audiences and create remarketing pools.','Campaign phases were aligned with the funnel, using aspirational creative and precise targeting to guide users to convert.','Lead gen was driven through platform-native forms, landing pages, and WhatsApp CTAs, with paid search being the top performer.'] },
+  { client:'Palm Jumeirah Residences', eyebrow:'Palm Jumeirah, Dubai — Design-Led Development', size:'landscape',
+    heroStat:{value:'417', label:'MQL conversions'},
+    results:[{value:'417',label:'MQL conversions in 3 months'},{value:'+24k',label:'Video views on Meta'},{value:'21k',label:'Clicks in first burst'}],
+    tags:['Social Media, PR & Comms','Content Creation & Localisation','Media Strategy','Paid Media Advertising'],
+    challenge:['Independent, design-led development on Palm Jumeirah needed to sell high-value units to a discerning global audience.','Required a full-funnel digital strategy tailored to attract and convert serious overseas investors.','Needed to reach HNW buyers in global markets with precision.'],
+    solution:['Developed a targeted digital strategy combining sharp media planning with premium creative assets.','Designed a suite of visually led, mobile-first ad formats to capture high-net-worth buyers on mobile devices.','Deployed immersive Canvas ads across Meta and LinkedIn to mirror the building\u2019s architectural elegance.'] },
+  { client:'Meraas', eyebrow:'Dubai, UAE — Web Presence Audit & UX', size:'portrait',
+    heroStat:{value:'World-Class', label:'UX benchmark'},
+    results:[],
+    tags:['Landing Pages & Microsites','User Journey Mapping','Audience Personas','Interface Design','Usability Testing'],
+    challenge:['Develop a solution that would position Meraas at the forefront of the region\u2019s leading real estate developers.','The existing website\u2019s user experience (UX) and overall performance were negatively impacted due to constant updates driven by ad-hoc internal marketing requirements.'],
+    solution:['Conducted thorough research and benchmarking against the world\u2019s most influential real estate websites for inspiration.','Identified user archetypes and developed profiles into user journeys to pinpoint key pages and information necessary for guiding visitors through the purchase or booking path.','Every strategic UX decision was validated by data by performing tree tests and usability tests on wireframes.'] },
+  { client:'Bvlgari Lighthouse', eyebrow:'Meraas — Ultra-Luxury Island Development', size:'landscape',
+    heroStat:{value:'100%', label:'Sell-out'},
+    results:[{value:'2:45',label:'Avg. session duration'},{value:'94%',label:'Google Core Web Vitals score'},{value:'100%',label:'Sell-out of ultra-luxury units'}],
+    tags:['Webflow Build','Assets Customization','Storytelling Scroll Animation','UI/UX Creative Strategy'],
+    challenge:['Launch an ultra-luxury real estate development on a highly accelerated timeline with severely limited marketing assets and brand information on hand.','Deliver a highly creative, immersive digital experience that reflects Bvlgari\u2019s ultra-premium brand guidelines and captures global HNWI interest.'],
+    solution:['Conducted an intensive content audit alongside Meraas teams to extract, map, and maximize the utility of every available asset and layout blueprint.','Engineered a bespoke scrollytelling journey, structuring a luxury narrative flow through the island\u2019s lifestyle, architecture, and exclusive penthouses.','Partnered directly with Webflow engineering teams to translate abstract brand narratives into fluid canvas animations and custom web modules.'] },
+  { client:'Uptown Dubai', eyebrow:'DMCC, Jumeirah Lake Towers — Web & SEO', size:'portrait',
+    heroStat:{value:'+300%', label:'Organic traffic uplift'},
+    results:[{value:'+300%',label:'Uplift in organic traffic'},{value:'1:37',label:'Average Session Duration'},{value:'237%',label:'Increase in Target Keyword Impressions'}],
+    tags:['Landing Pages & Microsites','SEO','Technical Consultancy','Web Build','Support & Maintenance'],
+    challenge:['DMCC needed to create a new website for its prestigious project, Uptown Dubai, located at the end of Jumeirah Lake Towers.','Ensure high search visibility for key target audiences (buyers, tenants, and visitors) looking to invest, stay, and book entertainment facilities.'],
+    solution:['Delivered a fully optimised and SEO-ready website.','Developed in four key languages (English, Russian, Chinese, and Arabic) to directly appeal to its international target audiences.','Collaborated with a CGI partner agency to develop a custom interactive tour with 3D floor plans and video/image galleries.'] },
+  { client:'Eagle Hill', eyebrow:'Regional Developer — Web Build & SEO', size:'landscape',
+    heroStat:{value:'1st', label:'Position for project location'},
+    results:[{value:'50%',label:'Increase in Organic Leads'},{value:'7:47',label:'Average Session Duration'},{value:'1st',label:'Position for Project Location'}],
+    tags:['Landing Pages & Microsites','SEO','Technical Consultancy','Web Build','Support & Maintenance'],
+    challenge:['Operated in a highly competitive local & regional search landscape.','Faced intense competition from both large, market-leading developer brands and well-funded, well-established property portals.'],
+    solution:['Built a custom and modular new Wordpress site to house all of Eagle Hill\u2019s project and available inventory.','Initiated the project with a full SEO audit, analysing keyword volumes, search activity, competition, PR and social data.','Developed a keyword strategy aimed at boosting brand exposure for individual development locations and their USPs.'] },
+  { client:'W Residences', eyebrow:'Palm Jumeirah, Dubai — Branded Hospitality Living', size:'portrait',
+    heroStat:{value:'65%', label:'Organic traffic uplift'},
+    results:[{value:'65%',label:'Uplift in organic traffic'},{value:'1st',label:'Position for two non-brand keywords'},{value:'50%',label:'Targeted keywords on first page'}],
+    tags:['SEO','Technical Consultancy','Web Build','Support & Maintenance'],
+    challenge:['W Residences required a website that delivered the same luxury lifestyle narrative as their global hotel resorts.','The team had to build the platform under strict brand guidelines set by W\u2019s global brand team in the US.','Needed to communicate the unique value of fully-serviced, beachside living on Palm Jumeirah.'],
+    solution:['Developed an inspiring, brand-compliant site for HNW lead gen.','Highlighted the exclusive resort amenities, services, and beachside lifestyle of the Palm Jumeirah development.','Designed a high-performance UI focused on driving sales inquiries.'] },
+  { client:'Marjan', eyebrow:'Ras Al Khaimah, UAE — @marjanRAK', size:'landscape',
+    heroStat:{value:'29,000%', label:'Instagram follower growth'},
+    results:[{value:'29k%',label:'Increase in Instagram Followers'},{value:'+1.3k',label:'LinkedIn Followers Gained'},{value:'+100%',label:'Uplift in Post Clicks on LinkedIn'}],
+    tags:['Social Media, PR & Comms','Production','Content Creation & Localisation'],
+    challenge:['Marjan faced low brand awareness and significant confusion among its core B2B audience (investors and stakeholders).','Investors frequently mistook the developer brand (Marjan) for the physical destination (Al Marjan Island).','Social lacked focus and engagement, operating with unclear positioning and inconsistent messaging.'],
+    solution:['Established a distinct digital identity, effectively clarifying its role as a B2B developer, separate from the Al Marjan Island destination brand.','Centred strategy on investment-driven storytelling, highlighting 100% foreign ownership, tax benefits, master plans, and project milestones.','Introduced clear content pillars, developed detailed monthly calendars, and created a full community management playbook.'] },
+  { client:'Lu\u0161tica Bay', eyebrow:'Montenegro — @lusticabay', size:'portrait',
+    heroStat:{value:'37%', label:'Monthly traffic rise'},
+    results:[{value:'6.4%',label:'Average CTR on EDMs'},{value:'37%',label:'Monthly Rise in Website Traffic'},{value:'237k',label:'Keyword Impressions in 1 month'}],
+    tags:['Social Media, PR & Comms','Landing Pages & Microsites','Media Strategy','SEO','Technical Consultancy'],
+    challenge:['Lu\u0161tica Bay offered a world-class lifestyle but struggled to effectively position the destination.','The internal marketing team found it difficult to resonate with high-net-worth global audiences.','Messaging lacked consistency, and digital channels underperformed in reflecting the true aspirational essence of the brand.'],
+    solution:['Refined content strategy with elevated storytelling to showcase the destination\u2019s unique Mediterranean lifestyle and luxury appeal.','Improved performance by focusing on SEO and UX improvements designed to significantly drive organic traffic.','Supported the strategy with tailored social content and comprehensive email nurture campaigns.'] }
+];
+
+function mulberry32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function hashStr(s){let h=0;for(let i=0;i<s.length;i++){h=(h<<5)-h+s.charCodeAt(i);h|=0;}return h;}
+
+function makeArtworkTexture(seedStr, w, h, paletteIdx){
+  const c = document.createElement('canvas'); c.width=w; c.height=h;
+  const ctx = c.getContext('2d');
+  const pal = PALETTES[paletteIdx % PALETTES.length];
+  const rnd = mulberry32(hashStr(seedStr));
+  ctx.fillStyle = pal.bg; ctx.fillRect(0,0,w,h);
+  for(let i=0;i<2200;i++){
+    ctx.fillStyle = `rgba(0,0,0,${rnd()*0.025})`;
+    ctx.fillRect(rnd()*w, rnd()*h, 1, 1);
+  }
+  const nBands = 2 + Math.floor(rnd()*2);
+  for(let i=0;i<nBands;i++){
+    const colors=[pal.a,pal.b,pal.c];
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.globalAlpha = 0.55 + rnd()*0.3;
+    ctx.beginPath();
+    const baseY = h*(0.25 + i*0.28 + rnd()*0.1);
+    ctx.moveTo(0, baseY);
+    let x=0;
+    while(x < w){
+      const dx = w*(0.12+rnd()*0.14);
+      const dy = (rnd()-0.5)*h*0.14;
+      ctx.quadraticCurveTo(x+dx/2, baseY+dy, x+dx, baseY+dy*0.4);
+      x += dx;
+    }
+    ctx.lineTo(w, h); ctx.lineTo(0,h); ctx.closePath(); ctx.fill();
+  }
+  ctx.globalAlpha = 0.18;
+  ctx.strokeStyle = pal.a;
+  ctx.lineWidth = 1.5;
+  for(let i=0;i<6;i++){
+    ctx.beginPath();
+    ctx.moveTo(rnd()*w, 0);
+    ctx.bezierCurveTo(rnd()*w, h*0.3, rnd()*w, h*0.7, rnd()*w, h);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(3,3,w-6,h-6);
+  return c;
+}
+
+function easeInOutCubic(t){ return t<0.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; }
+
+class Component extends DCLogic {
+  state = { activeIndex: null };
+  mountRef = React.createRef();
+  rootRef = React.createRef();
+  cursorRef = React.createRef();
+  introRef = React.createRef();
+  contactRef = React.createRef();
+  overlayRef = React.createRef();
+
+  constructor(props){
+    super(props);
+    this.labelEls = [];
+    this.tickEls = [];
+    this.items = CASE_STUDIES.map((cs, i) => ({
+      ...cs,
+      tagline: cs.tags.join(' · '),
+      hasResults: cs.results.length > 0,
+      setRef: (node) => { this.labelEls[i] = node; },
+      setTickRef: (node) => { this.tickEls[i] = node; }
+    }));
+    this.scrollTarget = 0;
+    this.scrollCurrent = 0;
+    this.maxScroll = 1;
+    this.hoverIndex = -1;
+    this.enteredIntro = false;
+    this.zoomed = false;
+    this.reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  renderVals(){
+    const activeItem = this.state.activeIndex !== null ? this.items[this.state.activeIndex] : null;
+    return {
+      items: this.items,
+      mountRef: this.mountRef,
+      rootRef: this.rootRef,
+      cursorRef: this.cursorRef,
+      introRef: this.introRef,
+      contactRef: this.contactRef,
+      overlayRef: this.overlayRef,
+      activeItem,
+      closeDetail: () => this.closeDetail()
+    };
+  }
+
+  componentDidMount(){
+    this.initScene();
+  }
+
+  componentWillUnmount(){
+    this._alive = false;
+    if (this._raf) cancelAnimationFrame(this._raf);
+    if (this._timer) clearInterval(this._timer);
+    window.removeEventListener('wheel', this._onWheel);
+    window.removeEventListener('resize', this._onResize);
+    window.removeEventListener('keydown', this._onKeydown);
+    window.removeEventListener('mousemove', this._onMouseMove);
+    if (this.renderer) this.renderer.dispose();
+  }
+
+  async initScene(){
+    try {
+      await this._initSceneInner();
+    } catch (err) {
+      console.error('initScene failed:', err);
+      this.showFallback();
+    }
+  }
+
+  showFallback(){
+    if (this.introRef.current) {
+      this.introRef.current.style.transition = 'none';
+      this.introRef.current.innerHTML = '';
+      const msg = document.createElement('div');
+      msg.style.cssText = "font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:0.04em;color:rgba(241,236,226,0.6);max-width:360px;text-align:center;line-height:1.6";
+      msg.textContent = 'This experience needs WebGL. Please reload the page or try a different browser.';
+      this.introRef.current.appendChild(msg);
+    }
+  }
+
+  async _initSceneInner(){
+    this._alive = true;
+    const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+    if (!this._alive) return;
+    this.THREE = THREE;
+    let gsap;
+    try {
+      const g = await import('https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm');
+      gsap = g.gsap;
+    } catch(e) { gsap = null; }
+    this.gsap = gsap;
+
+    const mount = this.mountRef.current;
+    const width = mount.clientWidth, height = mount.clientHeight;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x100f0e);
+    scene.fog = new THREE.Fog(0x100f0e, 6, 16);
+    this.scene = scene;
+
+    const camera = new THREE.PerspectiveCamera(50, width/height, 0.1, 100);
+    camera.position.set(0, 1.7, 4.2);
+    this.camera = camera;
+    this.camBaseZ = 4.2;
+    this.camY = 1.7;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    mount.appendChild(renderer.domElement);
+    this.renderer = renderer;
+
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this._contextLost = true;
+    });
+    renderer.domElement.addEventListener('webglcontextrestored', () => {
+      this._contextLost = false;
+    });
+
+    scene.add(new THREE.AmbientLight(0x998877, 0.85));
+    scene.add(new THREE.HemisphereLight(0x3a3630, 0x0a0908, 0.4));
+
+    // layout positions
+    const items = this.items;
+    const spacingSeed = mulberry32(42);
+    let x = 0;
+    this.positions = [];
+    for (let i=0;i<items.length;i++){
+      const gap = 3.4 + spacingSeed()*1.8;
+      x += (i===0? 0 : gap);
+      const yOff = (spacingSeed()-0.5) * 0.5;
+      this.positions.push({ x, y: 1.75 + yOff });
+    }
+    this.maxScroll = this.positions[this.positions.length-1].x + 3;
+
+    // baked wall texture
+    const wallLen = this.maxScroll + 8;
+    const wallTexCanvas = this.makeWallTexture(wallLen, 4.5, this.positions);
+    const wallTex = new THREE.CanvasTexture(wallTexCanvas);
+    wallTex.colorSpace = THREE.SRGBColorSpace;
+    const wallGeo = new THREE.PlaneGeometry(wallLen, 4.5, 1, 1);
+    const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 1, metalness: 0 });
+    const wallMesh = new THREE.Mesh(wallGeo, wallMat);
+    wallMesh.position.set(wallLen/2 - 4, 1.9, 0);
+    scene.add(wallMesh);
+    this.wallMat = wallMat;
+
+    // glow sprites + fixtures + artworks
+    this.artworkMeshes = [];
+    this.glowSprites = [];
+    const glowTex = new THREE.CanvasTexture(this.makeGlowTexture());
+    items.forEach((item, i) => {
+      const pos = this.positions[i];
+      const isPortrait = item.size === 'portrait';
+      const w = isPortrait ? 1.8 : 2.6;
+      const h = isPortrait ? 2.4 : 1.95;
+
+      // contact shadow
+      const shadowTex = new THREE.CanvasTexture(this.makeShadowTexture());
+      const shadowMat = new THREE.SpriteMaterial({ map: shadowTex, color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false });
+      const shadow = new THREE.Sprite(shadowMat);
+      shadow.scale.set(w*1.7, h*1.7, 1);
+      shadow.position.set(pos.x, pos.y - 0.1, -0.02);
+      scene.add(shadow);
+
+      // glow
+      const glowMat = new THREE.SpriteMaterial({ map: glowTex, color: 0xe8c99a, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false });
+      const glow = new THREE.Sprite(glowMat);
+      glow.scale.set(w*2.6, h*2.6, 1);
+      glow.position.set(pos.x, pos.y + h*0.25, 0.05);
+      scene.add(glow);
+      this.glowSprites.push(glow);
+
+      // fixture
+      const fixtureGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.14, 10);
+      const fixtureMat = new THREE.MeshStandardMaterial({ color: 0x2a2825, roughness: 0.4, metalness: 0.6 });
+      const fixture = new THREE.Mesh(fixtureGeo, fixtureMat);
+      fixture.rotation.z = Math.PI/2;
+      fixture.position.set(pos.x, 4.05, 0.3);
+      scene.add(fixture);
+
+      const spot = new THREE.SpotLight(0xffcf9e, 9, 9, Math.PI/6.5, 0.55, 1.4);
+      spot.position.set(pos.x, 4.0, 0.5);
+      const spotTarget = new THREE.Object3D();
+      spotTarget.position.set(pos.x, pos.y, 0.1);
+      scene.add(spotTarget);
+      spot.target = spotTarget;
+      scene.add(spot);
+
+      // artwork
+      const tex = new THREE.CanvasTexture(makeArtworkTexture(item.client, 512, isPortrait ? 682 : 384, i));
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const geo = new THREE.BoxGeometry(w, h, 0.06);
+      const sideMat = new THREE.MeshStandardMaterial({ color: 0x0d0c0b, roughness: 0.9 });
+      const frontMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 });
+      const mesh = new THREE.Mesh(geo, [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat]);
+      mesh.position.set(pos.x, pos.y, 0.1);
+      mesh.userData.index = i;
+      mesh.userData.baseZ = 0.1;
+      mesh.userData.w = w; mesh.userData.h = h;
+      scene.add(mesh);
+      this.artworkMeshes.push(mesh);
+    });
+
+    // interaction state
+    this.raycaster = new THREE.Raycaster();
+    this.mouseNDC = new THREE.Vector2(-10,-10);
+    this.mouseClient = { x: window.innerWidth/2, y: window.innerHeight/2 };
+
+    const canvasEl = renderer.domElement;
+    canvasEl.style.cursor = 'none';
+
+    this._onMouseMove = (e) => {
+      const rect = mount.getBoundingClientRect();
+      this.mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      this.mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      this.mouseClient.x = e.clientX; this.mouseClient.y = e.clientY;
+      if (this.cursorRef.current) {
+        this.cursorRef.current.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      }
+      this.updateHover();
+    };
+    window.addEventListener('mousemove', this._onMouseMove);
+
+    this._onClick = () => {
+      if (this.zoomed || this.hoverIndex < 0) return;
+      this.zoomToArtwork(this.hoverIndex);
+    };
+    canvasEl.addEventListener('click', this._onClick);
+
+    this._onWheel = (e) => {
+      if (this.zoomed) return;
+      e.preventDefault();
+      this.scrollTarget = Math.max(0, Math.min(this.maxScroll, this.scrollTarget + e.deltaY * 0.01));
+      if (!this.enteredIntro && this.scrollTarget > 0.05) {
+        this.enteredIntro = true;
+        if (this.introRef.current) this.introRef.current.style.opacity = '0';
+      }
+    };
+    window.addEventListener('wheel', this._onWheel, { passive: false });
+
+    this._onKeydown = (e) => {
+      if (e.key === 'Escape' && this.zoomed) this.closeDetail();
+    };
+    window.addEventListener('keydown', this._onKeydown);
+
+    this._onResize = () => {
+      const w = mount.clientWidth, h = mount.clientHeight;
+      camera.aspect = w/h; camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    };
+    window.addEventListener('resize', this._onResize);
+
+    if (this.introRef.current) {
+      setTimeout(() => { if(this.introRef.current) this.introRef.current.style.transition = 'opacity 1.2s ease'; }, 50);
+    }
+
+    this._boundTick = this.tick.bind(this);
+    this._raf = requestAnimationFrame(this._boundTick);
+    this._timer = setInterval(this._boundTick, 32);
+  }
+
+  makeWallTexture(lenUnits, hUnits, positions){
+    const pxPerUnit = 90;
+    const w = Math.round(lenUnits*pxPerUnit), h = Math.round(hUnits*pxPerUnit);
+    const c = document.createElement('canvas'); c.width=w; c.height=h;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createLinearGradient(0,0,0,h);
+    grad.addColorStop(0, '#232019');
+    grad.addColorStop(0.55, '#2b2825');
+    grad.addColorStop(1, '#1a1917');
+    ctx.fillStyle = grad; ctx.fillRect(0,0,w,h);
+    const rnd = mulberry32(7);
+    for (let i=0;i<w*h*0.02;i++){
+      const gx = rnd()*w, gy = rnd()*h;
+      ctx.fillStyle = `rgba(255,255,255,${rnd()*0.02})`;
+      ctx.fillRect(gx,gy,1,1);
+    }
+    positions.forEach(pos => {
+      const px = (pos.x + (lenUnits - (positions[positions.length-1].x+8)) ) * pxPerUnit + 4*pxPerUnit;
+      const py = h*0.32;
+      const rg = ctx.createRadialGradient(px, py, 10, px, py, 260);
+      rg.addColorStop(0, 'rgba(232,201,154,0.34)');
+      rg.addColorStop(0.5, 'rgba(200,160,110,0.14)');
+      rg.addColorStop(1, 'rgba(200,160,110,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.ellipse(px, py, 260, 340, 0, 0, Math.PI*2); ctx.fill();
+    });
+    return c;
+  }
+
+  makeGlowTexture(){
+    const c = document.createElement('canvas'); c.width=256; c.height=256;
+    const ctx = c.getContext('2d');
+    const rg = ctx.createRadialGradient(128,128,0,128,128,128);
+    rg.addColorStop(0,'rgba(255,255,255,0.9)');
+    rg.addColorStop(0.4,'rgba(255,255,255,0.35)');
+    rg.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0,0,256,256);
+    return c;
+  }
+
+  makeShadowTexture(){
+    const c = document.createElement('canvas'); c.width=256; c.height=256;
+    const ctx = c.getContext('2d');
+    const rg = ctx.createRadialGradient(128,150,0,128,150,140);
+    rg.addColorStop(0,'rgba(0,0,0,0.55)');
+    rg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0,0,256,256);
+    return c;
+  }
+
+  tick(){
+    if (!this._alive) return;
+    this._raf = requestAnimationFrame(this._boundTick);
+    if (this._contextLost) return;
+    const THREE = this.THREE;
+    const damp = this.reducedMotion ? 1 : 0.075;
+    this.scrollCurrent += (this.scrollTarget - this.scrollCurrent) * damp;
+
+    if (!this.zoomed && !this._camOverride) {
+      this.camera.position.x = this.scrollCurrent;
+      this.camera.position.y = this.camY;
+      this.camera.position.z = this.camBaseZ;
+      this.camera.lookAt(this.scrollCurrent, this.camY - 0.05, 0);
+    }
+
+    this.updateHover();
+
+    // update labels
+    this.items.forEach((item, i) => {
+      const mesh = this.artworkMeshes[i];
+      const el = this.labelEls[i];
+      if (!el || !mesh) return;
+      const pos = mesh.position.clone();
+      pos.x += mesh.userData.w/2 + 0.18;
+      pos.y -= mesh.userData.h*0.28;
+      pos.project(this.camera);
+      const rect = this.mountRef.current.getBoundingClientRect();
+      const sx = (pos.x*0.5+0.5)*rect.width;
+      const sy = (-pos.y*0.5+0.5)*rect.height;
+      const visible = pos.z < 1 && sx > -50 && sx < rect.width+50;
+      if (!visible || this.zoomed) { el.style.opacity = '0'; return; }
+      const dist = Math.abs(mesh.position.x - this.camera.position.x);
+      const nearHover = i === this.hoverIndex;
+      el.style.transform = `translate(${sx}px, ${sy}px)`;
+      el.style.opacity = nearHover ? '1' : (dist < 3.2 ? '0.5' : '0');
+    });
+
+    // progress ticks
+    const distsToActive = this.positions.map(p => Math.abs(p.x - this.scrollCurrent));
+    const nearest = distsToActive.indexOf(Math.min(...distsToActive));
+    this.tickEls.forEach((el, i) => {
+      if (!el) return;
+      const active = i === nearest;
+      el.style.background = active ? '#e8c99a' : 'rgba(241,236,226,0.28)';
+      el.style.transform = active ? 'scale(2.2)' : 'scale(1)';
+    });
+
+    // contact panel near end
+    if (this.contactRef.current) {
+      const t = Math.max(0, Math.min(1, (this.scrollCurrent - (this.maxScroll - 2.5)) / 2));
+      this.contactRef.current.style.opacity = this.zoomed ? '0' : String(t);
+      this.contactRef.current.style.pointerEvents = t > 0.5 && !this.zoomed ? 'auto' : 'none';
+      this.contactRef.current.style.transform = `translateX(${30*(1-t)}px)`;
+    }
+
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  updateHover(){
+    if (this.zoomed || !this.raycaster) return;
+    this.raycaster.setFromCamera(this.mouseNDC, this.camera);
+    const hits = this.raycaster.intersectObjects(this.artworkMeshes);
+    const newHover = hits.length ? hits[0].object.userData.index : -1;
+    if (newHover !== this.hoverIndex) {
+      if (this.hoverIndex >= 0) this.setArtworkHover(this.hoverIndex, false);
+      if (newHover >= 0) this.setArtworkHover(newHover, true);
+      this.hoverIndex = newHover;
+      if (this.cursorRef.current) this.cursorRef.current.style.opacity = newHover >= 0 ? '1' : '0';
+    }
+  }
+
+  setArtworkHover(i, hovered){
+    const THREE = this.THREE;
+    const mesh = this.artworkMeshes[i];
+    const glow = this.glowSprites[i];
+    if (!mesh) return;
+    const targetZ = mesh.userData.baseZ + (hovered ? 0.12 : 0);
+    if (this.gsap) {
+      this.gsap.to(mesh.position, { z: targetZ, duration: 0.6, ease: 'power2.out' });
+      this.gsap.to(glow.material, { opacity: hovered ? 0.85 : 0.5, duration: 0.5 });
+    } else {
+      mesh.position.z = targetZ;
+      glow.material.opacity = hovered ? 0.85 : 0.5;
+    }
+  }
+
+  zoomToArtwork(i){
+    try { this._zoomToArtwork(i); } catch(err) { console.error('zoom error', err); }
+  }
+
+  _zoomToArtwork(i){
+    const mesh = this.artworkMeshes[i];
+    if (!mesh || !this.gsap) { this.setState({ activeIndex: i }); this.zoomed = true; return; }
+    this.zoomed = true;
+    this._camOverride = true;
+    this._returnScrollX = this.scrollCurrent;
+    const gsap = this.gsap;
+    const targetX = mesh.position.x;
+    const targetY = mesh.position.y - 0.05;
+    const targetZ = mesh.userData.w * 0.72 + 0.3;
+    const camState = { x: this.camera.position.x, y: this.camera.position.y, z: this.camera.position.z };
+    const dur = this.reducedMotion ? 0 : 2.2;
+    gsap.to(camState, {
+      x: targetX, y: targetY, z: targetZ, duration: dur, ease: 'power3.inOut',
+      onUpdate: () => {
+        this.camera.position.set(camState.x, camState.y, camState.z);
+        this.camera.lookAt(targetX, targetY, 0);
+      },
+      onComplete: () => {
+        this.setState({ activeIndex: i });
+        setTimeout(() => {
+          if (this.overlayRef.current) {
+            this.overlayRef.current.style.transition = 'opacity 0.8s ease';
+            this.overlayRef.current.style.opacity = '1';
+          }
+        }, 30);
+      }
+    });
+    this.glowSprites.forEach((g, gi) => {
+      gsap.to(g.material, { opacity: gi === i ? 0.9 : 0.05, duration: dur*0.8 });
+    });
+    if (this.wallMat) gsap.to(this.wallMat, { opacity: 1, duration: 0.1 });
+    if (this.introRef.current) this.introRef.current.style.opacity = '0';
+  }
+
+  closeDetail(){
+    if (!this.zoomed) return;
+    const gsap = this.gsap;
+    const mesh = this.artworkMeshes[this.state.activeIndex];
+    if (this.overlayRef.current) {
+      this.overlayRef.current.style.opacity = '0';
+    }
+    const finish = () => {
+      this.setState({ activeIndex: null });
+      this.zoomed = false;
+      this._camOverride = false;
+      this.scrollTarget = this._returnScrollX;
+      this.scrollCurrent = this._returnScrollX;
+    };
+    if (!gsap) { finish(); return; }
+    const camState = { x: this.camera.position.x, y: this.camera.position.y, z: this.camera.position.z };
+    const dur = this.reducedMotion ? 0 : 1.6;
+    gsap.to(camState, {
+      x: this._returnScrollX, y: this.camY, z: this.camBaseZ, duration: dur, ease: 'power3.inOut', delay: 0.25,
+      onUpdate: () => {
+        this.camera.position.set(camState.x, camState.y, camState.z);
+        this.camera.lookAt(camState.x, this.camY - 0.05, 0);
+      },
+      onComplete: finish
+    });
+    this.glowSprites.forEach((g) => { gsap.to(g.material, { opacity: 0.5, duration: dur*0.8, delay: 0.25 }); });
+  }
+}
+
+</script>
+</body>
+</html>
