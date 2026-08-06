@@ -109,12 +109,6 @@ export function makePhotoTexture(img, w, h, focus = [0.5, 0.5]) {
   const dh = img.naturalHeight * scale;
   ctx.drawImage(img, (w - dw) * clamp01(focus[0]), (h - dh) * clamp01(focus[1]), dw, dh);
 
-  // Warm the photograph slightly so it sits in the room's tungsten light.
-  ctx.globalCompositeOperation = 'overlay';
-  ctx.fillStyle = 'rgba(232,201,154,0.08)';
-  ctx.fillRect(0, 0, w, h);
-  ctx.globalCompositeOperation = 'source-over';
-
   ctx.strokeStyle = 'rgba(0,0,0,0.35)';
   ctx.lineWidth = 6;
   ctx.strokeRect(3, 3, w - 6, h - 6);
