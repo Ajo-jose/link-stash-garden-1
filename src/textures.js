@@ -87,6 +87,34 @@ export function makeArtworkTexture(seedStr, w, h, paletteIdx) {
 }
 
 /**
+ * A real project photograph, cover-fitted to the frame's aspect so it fills the
+ * canvas without distortion, finished with the same inner edge as the painted
+ * artwork so photographed and generated frames hang together on the wall.
+ */
+export function makePhotoTexture(img, w, h) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+
+  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const dw = img.naturalWidth * scale;
+  const dh = img.naturalHeight * scale;
+  ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+
+  // Warm the photograph slightly so it sits in the room's tungsten light.
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.fillStyle = 'rgba(232,201,154,0.08)';
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = 'source-over';
+
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(3, 3, w - 6, h - 6);
+  return c;
+}
+
+/**
  * The gallery wall itself: a long warm-grey gradient with a pool of light baked
  * in behind every artwork position.
  *

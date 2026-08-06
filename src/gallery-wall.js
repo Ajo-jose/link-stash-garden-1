@@ -10,6 +10,7 @@ import { CASE_STUDIES } from './case-studies.js';
 import {
   mulberry32,
   makeArtworkTexture,
+  makePhotoTexture,
   makeWallTexture,
   makeGlowTexture,
   makeShadowTexture,
@@ -273,11 +274,19 @@ class GalleryWall {
       spot.target = target;
       this.scene.add(spot);
 
-      const tex = new THREE.CanvasTexture(
-        makeArtworkTexture(item.client, 512, isPortrait ? 682 : 384, i)
-      );
+      // Every frame hangs immediately with its painted stand-in; a project
+      // photograph swaps in over the top once it decodes.
+      const texW = 512;
+      const texH = isPortrait ? 682 : 384;
+      const tex = new THREE.CanvasTexture(makeArtworkTexture(item.client, texW, texH, i));
       tex.colorSpace = THREE.SRGBColorSpace;
       const frontMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 });
+      // Photographs get a denser texture than the painted stand-ins — a zoomed
+      // frame fills most of the viewport — but stay modest on phones.
+      const photoScale = this.coarsePointer ? 1.25 : 2;
+      if (item.image) {
+        this.loadPhoto(item.image, frontMat, Math.round(texW * photoScale), Math.round(texH * photoScale));
+      }
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.06), [
         sideMat,
         sideMat,
@@ -291,6 +300,25 @@ class GalleryWall {
       this.scene.add(mesh);
       this.artworkMeshes.push(mesh);
     });
+  }
+
+  /**
+   * Swap a frame's painted stand-in for the real project photograph. A missing
+   * or broken file is not an error — the wall simply keeps the painted one.
+   */
+  loadPhoto(src, material, texW, texH) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.addEventListener('load', () => {
+      if (!this.alive) return;
+      const tex = new this.THREE.CanvasTexture(makePhotoTexture(img, texW, texH));
+      tex.colorSpace = this.THREE.SRGBColorSpace;
+      material.map.dispose();
+      material.map = tex;
+      material.needsUpdate = true;
+    });
+    img.addEventListener('error', () => console.warn(`Gallery Wall: no artwork at ${src}`));
+    img.src = src;
   }
 
   // -------------------------------------------------------------- interaction
