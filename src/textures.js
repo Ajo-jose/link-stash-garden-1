@@ -90,17 +90,24 @@ export function makeArtworkTexture(seedStr, w, h, paletteIdx) {
  * A real project photograph, cover-fitted to the frame's aspect so it fills the
  * canvas without distortion, finished with the same inner edge as the painted
  * artwork so photographed and generated frames hang together on the wall.
+ *
+ * `focus` is where the crop should hold on to, in 0–1 image coordinates: 0.5 is
+ * centred, 1 keeps the right (or bottom) edge. Case-study covers tend to place
+ * the building or the mockup off to one side, and a portrait frame keeps less
+ * than half the width of a widescreen source — enough to lose the subject
+ * entirely without it.
  */
-export function makePhotoTexture(img, w, h) {
+export function makePhotoTexture(img, w, h, focus = [0.5, 0.5]) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   const ctx = c.getContext('2d');
 
+  const clamp01 = (n) => Math.min(1, Math.max(0, n));
   const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
   const dw = img.naturalWidth * scale;
   const dh = img.naturalHeight * scale;
-  ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  ctx.drawImage(img, (w - dw) * clamp01(focus[0]), (h - dh) * clamp01(focus[1]), dw, dh);
 
   // Warm the photograph slightly so it sits in the room's tungsten light.
   ctx.globalCompositeOperation = 'overlay';

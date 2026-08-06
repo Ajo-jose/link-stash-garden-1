@@ -285,7 +285,8 @@ class GalleryWall {
       // frame fills most of the viewport — but stay modest on phones.
       const photoScale = this.coarsePointer ? 1.25 : 2;
       if (item.image) {
-        this.loadPhoto(item.image, frontMat, Math.round(texW * photoScale), Math.round(texH * photoScale));
+        const size = [Math.round(texW * photoScale), Math.round(texH * photoScale)];
+        this.loadPhoto(item.image, frontMat, size, item.focus);
       }
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.06), [
         sideMat,
@@ -306,12 +307,12 @@ class GalleryWall {
    * Swap a frame's painted stand-in for the real project photograph. A missing
    * or broken file is not an error — the wall simply keeps the painted one.
    */
-  loadPhoto(src, material, texW, texH) {
+  loadPhoto(src, material, [texW, texH], focus) {
     const img = new Image();
     img.decoding = 'async';
     img.addEventListener('load', () => {
       if (!this.alive) return;
-      const tex = new this.THREE.CanvasTexture(makePhotoTexture(img, texW, texH));
+      const tex = new this.THREE.CanvasTexture(makePhotoTexture(img, texW, texH, focus));
       tex.colorSpace = this.THREE.SRGBColorSpace;
       material.map.dispose();
       material.map = tex;
