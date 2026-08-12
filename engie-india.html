@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ENGIE India — Renewable Portfolio</title>
+<meta name="description" content="Interactive single-screen map of ENGIE's renewable energy portfolio across seven Indian states — 1,455.41 MW across 17 sites.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0f16'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23c98211' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23f0a62a'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/Archivo-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/JetBrainsMono-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Self-hosted, latin subset. Archivo carries the voice, JetBrains Mono the figures. */
+@font-face{font-family:"Archivo";src:url("assets/fonts/Archivo-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Archivo";src:url("assets/fonts/Archivo-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Archivo";src:url("assets/fonts/Archivo-600.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Archivo";src:url("assets/fonts/Archivo-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("assets/fonts/JetBrainsMono-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("assets/fonts/JetBrainsMono-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("assets/fonts/JetBrainsMono-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+/* ============================================================
+   ENGIE INDIA — RENEWABLE PORTFOLIO
+   Single-viewport control surface. Tokens first.
+   ============================================================ */
+:root{
+  /* ground */
+  --void:#05080c;
+  --ground:#0a0f16;
+  --panel:#0d131b;
+  --panel-2:#111a24;
+  --line:#1b2733;
+  --line-soft:rgba(255,255,255,.055);
+
+  /* ink */
+  --ink:#e6edf5;
+  --ink-2:#93a6ba;
+  --ink-3:#7c90a6;
+
+  /* data — validated on surface #0d131b (OKLCH band, CVD ΔE, contrast) */
+  --solar:#c98211;
+  --wind:#12a08a;
+  --solar-lit:#f0a62a;
+  --solar-wash:rgba(201,130,17,.14);
+
+  /* map */
+  --land:#131b24;
+  --land-line:#1e2a36;
+
+  /* metrics */
+  --stage-h:min(100svh,900px);
+  --r:3px;
+  --ease:cubic-bezier(.16,1,.3,1);
+
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100svh;
+  display:grid;
+  place-items:center;
+  background:
+    radial-gradient(120% 90% at 50% -10%,#0c141e 0%,var(--void) 62%);
+  color:var(--ink);
+  font-family:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:14px;
+  line-height:1.45;
+  overflow:hidden;
+}
+
+/* --- browser surfaces wear the design too --- */
+::selection{background:var(--solar);color:#0a0f16}
+:focus-visible{outline:2px solid var(--solar-lit);outline-offset:2px;border-radius:2px}
+.scroll{scrollbar-width:thin;scrollbar-color:#243343 transparent}
+.scroll::-webkit-scrollbar{width:6px;height:6px}
+.scroll::-webkit-scrollbar-track{background:transparent}
+.scroll::-webkit-scrollbar-thumb{background:#243343;border-radius:99px}
+.scroll::-webkit-scrollbar-thumb:hover{background:#31455a}
+
+.u-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* one icon grammar: drawn, never filled, one stroke weight */
+.ico,.reset svg{
+  fill:none;stroke:currentColor;stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+
+/* ============================================================
+   STAGE
+   ============================================================ */
+.stage{
+  width:min(100vw,1560px);
+  height:var(--stage-h);
+  max-height:900px;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  background:var(--ground);
+  border:1px solid var(--line);
+  box-shadow:0 40px 90px -50px rgba(0,0,0,.9),0 2px 0 0 rgba(255,255,255,.02) inset;
+  overflow:hidden;
+}
+@media (min-height:940px) and (min-width:1000px){ .stage{border-radius:6px} }
+
+/* ---------- masthead ---------- */
+.masthead{
+  display:flex;align-items:center;gap:18px;
+  padding:0 20px;height:56px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#0e151e,#0b1118);
+}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand b{font-weight:700;font-size:15px;letter-spacing:-.01em}
+.brand span{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+  white-space:nowrap;
+}
+.masthead h1{
+  font-size:13px;font-weight:500;color:var(--ink-2);letter-spacing:-.005em;
+  padding-left:18px;border-left:1px solid var(--line);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.masthead .spacer{margin-left:auto}
+
+.reset{
+  display:inline-flex;align-items:center;gap:7px;
+  height:30px;padding:0 12px;
+  background:var(--panel-2);color:var(--ink-2);
+  border:1px solid var(--line);border-radius:var(--r);
+  font:500 12px/1 "Archivo",sans-serif;letter-spacing:.01em;
+  cursor:pointer;
+  transition:color .18s,background .18s,border-color .18s,opacity .2s;
+}
+.reset:hover{color:var(--ink);background:#16212d;border-color:#2a3a4a}
+.reset[hidden]{display:none}
+.reset svg{width:13px;height:13px}
+
+/* ---------- body grid ---------- */
+.deck{
+  display:grid;
+  grid-template-columns:264px minmax(0,1fr) 344px;
+  min-height:0;
+}
+.col{min-height:0;min-width:0;display:flex;flex-direction:column}
+.col--rail{border-right:1px solid var(--line);background:var(--panel)}
+.col--index{border-left:1px solid var(--line);background:var(--panel)}
+
+/* ============================================================
+   LEFT RAIL — the readout
+   ============================================================ */
+.scope{
+  padding:16px 18px 14px;
+  border-bottom:1px solid var(--line);
+}
+.scope__eyebrow{
+  display:flex;align-items:center;gap:7px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+}
+.scope__eyebrow i{width:5px;height:5px;border-radius:99px;background:var(--solar);flex:none}
+.scope__name{
+  margin-top:9px;font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.15;
+}
+.scope__sub{margin-top:3px;font-size:12px;color:var(--ink-3)}
+
+.hero{padding:18px 18px 16px;border-bottom:1px solid var(--line)}
+.hero__label{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+}
+.hero__fig{
+  display:flex;align-items:baseline;gap:8px;margin-top:7px;
+}
+.hero__fig b{
+  font-size:clamp(34px,3.4vw,46px);font-weight:600;letter-spacing:-.035em;line-height:1;
+  font-variant-numeric:proportional-nums;
+}
+.hero__fig em{
+  font-style:normal;font-size:13px;font-weight:500;color:var(--ink-2);letter-spacing:.02em;
+}
+.hero__split{display:flex;gap:2px;margin-top:14px;height:4px;border-radius:99px;overflow:hidden;background:var(--solar-wash)}
+.hero__split i{display:block;height:100%;border-radius:1px}
+.hero__split i:first-child{background:var(--solar)}
+.hero__split i:last-child{background:var(--wind)}
+.hero__legend{
+  display:flex;gap:14px;margin-top:9px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;color:var(--ink-3);
+}
+.hero__legend span{display:inline-flex;align-items:center;gap:5px}
+.hero__legend b{width:7px;height:7px;border-radius:1px;flex:none}
+
+/* stat readout — a divided list, not a card grid */
+.readout{list-style:none;padding:4px 0;flex:0 0 auto}
+.readout li{
+  display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:11px;
+  padding:14px 18px;
+  border-bottom:1px solid var(--line-soft);
+}
+.readout li:last-child{border-bottom:0}
+.readout .ico{width:17px;height:17px;color:var(--ink-3);justify-self:center}
+.readout .k{font-size:12px;color:var(--ink-2);letter-spacing:-.005em}
+.readout .k small{display:block;font-size:10.5px;color:var(--ink-3);letter-spacing:0}
+.readout .v{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:13px;font-weight:500;color:var(--ink);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.readout .v u{text-decoration:none;color:var(--ink-3);font-size:10px;margin-left:3px}
+
+/* the rail's closing anchor */
+.share{margin-top:auto;padding:16px 18px 18px;border-top:1px solid var(--line);background:var(--panel-2)}
+.share__k{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+}
+.share__v{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:8px}
+.share__v b{font-size:15px;font-weight:600;letter-spacing:-.015em}
+.share__v span{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;font-weight:500;
+  color:var(--solar-lit);font-variant-numeric:tabular-nums;
+}
+.share__meter{height:3px;margin-top:9px;border-radius:99px;background:var(--solar-wash);overflow:hidden}
+.share__meter i{
+  display:block;height:100%;background:var(--solar);border-radius:0 2px 2px 0;
+  transform-origin:left;transition:transform .6s var(--ease);
+}
+.share__note{margin-top:8px;font-size:11px;color:var(--ink-3);line-height:1.45}
+
+/* ============================================================
+   CENTER — the map
+   ============================================================ */
+.col--map{position:relative;container-type:size;padding:14px}
+.mapbox{
+  position:relative;
+  aspect-ratio:3630/3895;
+  height:min(100cqh,calc(100cqw * 3895 / 3630));
+  margin:auto;
+}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+
+.land{fill:var(--land);stroke:var(--land-line);stroke-width:.7px;vector-effect:non-scaling-stroke}
+
+.state{cursor:pointer}
+.state .lit{
+  fill:rgba(201,130,17,.2);
+  stroke:var(--solar);stroke-width:1.4px;vector-effect:non-scaling-stroke;
+  stroke-linejoin:round;
+  transition:fill .3s var(--ease),stroke .3s var(--ease),opacity .3s var(--ease);
+}
+.state:hover .lit,.state.is-hot .lit{fill:rgba(201,130,17,.42);stroke:var(--solar-lit)}
+.state.is-on .lit{fill:rgba(201,130,17,.55);stroke:var(--solar-lit);stroke-width:1.8px}
+.mapbox.has-sel .state:not(.is-on) .lit{fill:rgba(201,130,17,.07);stroke:rgba(201,130,17,.34)}
+.mapbox.has-sel .state:not(.is-on):hover .lit{fill:rgba(201,130,17,.22);stroke:rgba(201,130,17,.6)}
+.state:focus{outline:none}
+
+/* ---------- markers ---------- */
+.pins{position:absolute;inset:0}
+.pin{
+  position:absolute;translate:-50% -50%;
+  width:30px;height:30px;padding:0;
+  display:grid;place-items:center;
+  background:#0b1118;
+  color:var(--ink);
+  border:1.5px solid var(--solar);border-radius:99px;
+  font:700 12.5px/1 "Archivo",sans-serif;
+  font-variant-numeric:tabular-nums;
+  cursor:pointer;
+  box-shadow:0 4px 14px -4px rgba(0,0,0,.9),0 0 0 4px rgba(10,15,22,.55);
+  opacity:0;scale:.4;
+  transition:scale .42s var(--ease),opacity .42s var(--ease),background .2s,color .2s,border-color .2s;
+}
+.pin.in{opacity:1;scale:1}
+.pin:hover,.pin.is-hot{background:var(--solar);color:#0a0f16;scale:1.14}
+.pin.is-on{background:var(--solar-lit);border-color:var(--solar-lit);color:#0a0f16;scale:1.2}
+.mapbox.has-sel .pin:not(.is-on){opacity:.42}
+.mapbox.has-sel .pin:not(.is-on):hover{opacity:1}
+
+/* wind flag on the badge */
+.pin .flag{
+  position:absolute;top:-1px;right:-1px;
+  width:8px;height:8px;border-radius:99px;
+  background:var(--wind);border:1.5px solid #0b1118;
+}
+
+/* the one authored pulse: only the selected pin */
+.pin.is-on::after{
+  content:"";position:absolute;inset:-5px;border-radius:99px;
+  border:1.5px solid var(--solar-lit);
+  animation:ping 1.9s var(--ease) 3;
+}
+@keyframes ping{
+  0%{transform:scale(.86);opacity:.9}
+  70%{transform:scale(1.7);opacity:0}
+  100%{transform:scale(1.7);opacity:0}
+}
+
+/* hover chip */
+.chip{
+  position:absolute;left:calc(50% + 22px);top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;gap:8px;
+  height:26px;padding:0 10px;
+  background:#131c26;border:1px solid #2a3a4a;border-radius:var(--r);
+  box-shadow:0 8px 22px -10px rgba(0,0,0,.95);
+  white-space:nowrap;pointer-events:none;
+  opacity:0;transition:opacity .18s,transform .18s var(--ease);
+}
+.pin:hover .chip,.pin.is-hot .chip,.pin.is-on .chip{opacity:1}
+.chip b{font:600 12px/1 "Archivo",sans-serif;color:var(--ink)}
+.chip span{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;color:var(--solar-lit);
+  font-variant-numeric:tabular-nums;
+}
+
+/* load / error states for the map */
+.mapstate{
+  position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;
+  text-align:center;padding:24px;color:var(--ink-3);
+}
+.mapstate p{font-size:12.5px;max-width:34ch;line-height:1.5}
+.mapstate .bar{width:120px;height:2px;background:var(--line);overflow:hidden;border-radius:99px}
+.mapstate .bar i{
+  display:block;height:100%;width:100%;background:var(--solar);
+  transform-origin:center;animation:breathe 1.4s ease-in-out infinite;
+}
+@keyframes breathe{
+  0%,100%{transform:scaleX(.18);opacity:.5}
+  50%{transform:scaleX(1);opacity:1}
+}
+.mapstate[hidden]{display:none}
+
+/* map footnote */
+.mapnote{
+  position:absolute;left:18px;top:14px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#6f8397;
+  pointer-events:none;
+}
+
+/* ============================================================
+   RIGHT — index + detail
+   ============================================================ */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding:0 8px;flex:none}
+.tab{
+  appearance:none;background:none;border:0;border-bottom:1.5px solid transparent;
+  padding:13px 12px 11px;margin-bottom:-1px;
+  font:500 11px/1 "JetBrains Mono",ui-monospace,monospace;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);
+  cursor:pointer;transition:color .18s,border-color .18s;
+}
+.tab:hover{color:var(--ink-2)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--solar)}
+
+.pane{flex:1;min-height:0;display:flex;flex-direction:column}
+.pane[hidden]{display:none}
+
+/* index list */
+.index{list-style:none;flex:0 0 auto;overflow:auto}
+.index li{border-bottom:1px solid var(--line-soft)}
+.row{
+  width:100%;display:grid;grid-template-columns:24px 1fr auto;gap:11px;align-items:center;
+  padding:10px 16px 11px;
+  background:none;border:0;text-align:left;color:inherit;cursor:pointer;
+  transition:background .16s;
+}
+.row:hover{background:#101a24}
+.row.is-on{background:#13202c}
+.row__n{
+  width:22px;height:22px;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:99px;
+  font:700 11px/1 "Archivo",sans-serif;font-variant-numeric:tabular-nums;
+  color:var(--ink-2);transition:background .18s,color .18s,border-color .18s;
+}
+.row:hover .row__n{border-color:var(--solar);color:var(--ink)}
+.row.is-on .row__n{background:var(--solar);border-color:var(--solar);color:#0a0f16}
+.row__name{font-size:13px;font-weight:500;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.row__name .ico{width:13px;height:13px;flex:none;color:var(--solar)}
+.row__name .ico.wind{color:var(--wind)}
+.row__mw{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:500;
+  font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;
+}
+.row__mw u{text-decoration:none;color:var(--ink-3);font-size:9.5px;margin-left:3px}
+.row__meter{
+  grid-column:2/4;height:3px;border-radius:99px;background:var(--solar-wash);overflow:hidden;margin-top:1px;
+}
+.row__meter i{
+  display:block;height:100%;background:var(--solar);
+  border-radius:0 2px 2px 0;
+  transform-origin:left;transform:scaleX(0);
+  transition:transform .8s var(--ease);
+}
+.row.is-on .row__meter i,.row:hover .row__meter i{background:var(--solar-lit)}
+
+/* detail */
+.detail{
+  border-top:1px solid var(--line);padding:14px 16px 16px;background:var(--panel-2);
+  flex:1 1 auto;min-height:0;overflow:auto;
+}
+.detail__head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:11px;
+}
+.detail__head h2{
+  font:500 11px/1 "JetBrains Mono",ui-monospace,monospace;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);
+}
+.detail__head em{
+  font-style:normal;font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums;
+}
+.ents{list-style:none;display:flex;flex-direction:column;gap:1px}
+.ents li{
+  display:grid;grid-template-columns:15px 1fr auto;gap:10px;align-items:center;
+  padding:7px 0;border-bottom:1px solid var(--line-soft);
+}
+.ents li:last-child{border-bottom:0}
+.ents .ico{width:14px;height:14px;color:var(--solar)}
+.ents .ico.wind{color:var(--wind)}
+.ents .n{font-size:12px;color:var(--ink-2);letter-spacing:-.005em;line-height:1.3}
+.ents .n i{
+  display:block;font-style:normal;margin-top:2px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#61758a;
+}
+.detail__lede{font-size:11.5px;color:var(--ink-3);line-height:1.5;margin:-4px 0 11px}
+.ents .mw{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;color:var(--ink);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.empty{font-size:12px;color:var(--ink-3);line-height:1.55}
+.empty b{color:var(--ink-2);font-weight:500}
+
+/* data table */
+.tablewrap{overflow:auto;flex:1;min-height:0}
+.tablenote{
+  position:sticky;left:0;
+  padding:14px 16px 16px;max-width:44ch;
+  font-size:11px;line-height:1.55;color:var(--ink-3);
+}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+caption{
+  text-align:left;padding:12px 16px 8px;
+  font:500 11px/1.4 "JetBrains Mono",ui-monospace,monospace;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);
+}
+th,td{
+  padding:8px 9px;text-align:right;font-size:11px;white-space:nowrap;
+  border-bottom:1px solid var(--line-soft);
+}
+th{
+  position:sticky;top:0;background:var(--panel);z-index:2;
+  font:500 9.5px/1.3 "JetBrains Mono",ui-monospace,monospace;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);
+  border-bottom:1px solid var(--line);
+}
+/* the state stays put while the measures scroll under it */
+th:first-child,td:first-child{
+  text-align:left;padding-left:16px;padding-right:14px;
+  position:sticky;left:0;z-index:1;
+}
+th:first-child{z-index:3}
+td:last-child,th:last-child{padding-right:16px}
+tbody td{font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--ink-2)}
+tbody td:first-child{
+  font-family:"Archivo",sans-serif;color:var(--ink);font-weight:500;font-size:12px;
+  background:var(--panel);box-shadow:1px 0 0 var(--line-soft);
+}
+tbody tr{cursor:pointer;transition:background .16s}
+tbody tr:hover{background:#101a24}
+tbody tr:hover td:first-child{background:#101a24}
+tbody tr.is-on{background:#13202c}
+tbody tr.is-on td:first-child{background:#13202c}
+tfoot td{
+  font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--ink);font-weight:500;
+  border-top:1px solid var(--line);border-bottom:0;
+}
+tfoot td:first-child{font-family:"Archivo",sans-serif;background:var(--panel);box-shadow:1px 0 0 var(--line-soft)}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.foot{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:0 20px;height:38px;
+  border-top:1px solid var(--line);background:#0b1118;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:10px;letter-spacing:.06em;color:var(--ink-3);
+}
+.foot .key{display:inline-flex;align-items:center;gap:6px;color:var(--ink-3)}
+.foot .key i{width:8px;height:8px;border-radius:1px;flex:none}
+.foot .sep{width:1px;height:13px;background:var(--line)}
+.foot .end{margin-left:auto;text-align:right}
+
+/* ============================================================
+   ENTRANCE — one orchestrated power-up
+   ============================================================ */
+.state{opacity:0;animation:lightup .55s var(--ease) forwards;animation-delay:calc(var(--i) * 90ms + 220ms)}
+@keyframes lightup{from{opacity:0}to{opacity:1}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .state{opacity:1;animation:none}
+  .pin{opacity:1;scale:1}
+  .row__meter i{transform:scaleX(var(--m,0))}
+}
+
+/* ============================================================
+   NARROW / SHORT
+   ============================================================ */
+@media (max-width:1180px){
+  .deck{grid-template-columns:236px minmax(0,1fr) 300px}
+  .masthead h1{display:none}
+}
+/* One viewport on a phone too: map on top, readout and index as strips
+   beneath it. Every strip is content-sized so the map keeps the remainder. */
+@media (max-width:940px){
+  .stage{width:100vw;height:100svh;max-height:none;border:0;border-radius:0}
+  .deck{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(140px,1fr) auto auto}
+
+  .col--map{grid-row:1;padding:8px 8px 4px;border-bottom:1px solid var(--line)}
+  .mapnote{left:12px;top:8px}
+
+  .col--rail{grid-row:2;border-right:0}
+  .scope{display:flex;align-items:baseline;gap:9px;padding:9px 14px 7px;border-bottom:0}
+  .scope__eyebrow{order:3;margin-left:auto;font-size:9px}
+  .scope__name{margin-top:0;font-size:16px}
+  .scope__sub{margin-top:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero{padding:0 14px 11px;border-bottom:0}
+  .hero__label{display:none}
+  .hero__fig{margin-top:0}
+  .hero__fig b{font-size:32px}
+  .hero__split{margin-top:9px}
+  .hero__legend{margin-top:7px}
+  .readout{display:flex;overflow-x:auto;padding:0;border-top:1px solid var(--line)}
+  .readout li{
+    flex:0 0 auto;grid-template-columns:auto;gap:4px;align-items:start;
+    padding:9px 14px;border-bottom:0;border-right:1px solid var(--line-soft);
+  }
+  .readout .ico{justify-self:start;width:15px;height:15px}
+  .readout .k{font-size:11px;white-space:nowrap}
+  .readout .k small{display:none}
+  .readout .v{font-size:12.5px}
+  .share{display:none}
+
+  .col--index{grid-row:3;border-left:0;border-top:1px solid var(--line)}
+  .tabs{padding:0 6px}
+  .tab{padding:10px 10px 8px}
+  .index{display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}
+  .index li{flex:0 0 auto;border-bottom:0;border-right:1px solid var(--line-soft)}
+  .row{grid-template-columns:auto auto auto;gap:8px;padding:10px 14px;white-space:nowrap}
+  .row__name .ico{display:none}
+  .row__meter{display:none}
+  .row__mw{font-size:11px}
+  .detail{max-height:152px;padding:12px 14px}
+  .detail__lede{display:none}
+  .tablewrap{max-height:200px}
+
+  .foot{height:auto;padding:8px 14px;gap:10px;font-size:9.5px}
+  .foot .end,.foot .sep{display:none}
+}
+@media (max-width:560px){
+  .masthead{height:48px;padding:0 14px;gap:10px}
+  .brand{gap:8px}
+  .brand span{font-size:9px;letter-spacing:.11em}
+}
+/* too short to hold the whole instrument — let it scroll rather than crush the map */
+@media (max-width:940px) and (max-height:560px){
+  body{overflow:auto}
+  .stage{height:auto;min-height:100svh}
+  .col--map{min-height:240px}
+}
+</style>
+</head>
+<body>
+<!--
+  THESIS: One screen where the question "where does ENGIE make power in India, and
+  how much" is answered by looking, not scrolling. Refuses the scrolling ESG
+  microsite and the card-grid stat page: the map is the document, everything else
+  is instrumentation hung off it.
+  OWN-WORLD: Grid-control-room. Near-black slate ground (#0a0f16), 874 district
+  hairlines as land texture, seven states lit in validated solar amber (#c98211)
+  with teal (#12a08a) reserved for wind. Archivo for voice, JetBrains Mono for
+  measured figures. Hairline dividers, no cards, no shadows pretending to be depth.
+  STORY: Visitor sees a lit sub-continent and a 1,455.41 MW readout, reads the
+  numbered index 1-7, picks a state, and the whole surface re-scopes to it —
+  capacity, homes, CO2, and the named project entities behind the number.
+  FIRST VIEWPORT: Masthead strip; left rail readout with the capacity hero; India
+  centred and dominant with seven numbered pins; right column carrying the keyed
+  index and the entity detail; footer keying solar against wind.
+  FORM: Map-as-document with a re-scoping readout — user-pinned direction
+  ("dark control-room"), so the direction roll is superseded by the brief.
+  FINISH: unreviewed and undocumented is unfinished; this build ends with the
+  finish review, the verdict, and DESIGN.md
+-->
+
+<!-- icon sprite: one grammar, 1.6 stroke, 24 grid -->
+<svg class="u-sr" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.8 13.4h5.9L11 21.5l8.2-10.9h-5.9L13 2.5Z"/></symbol>
+  <symbol id="i-site" viewBox="0 0 24 24"><path d="M3.4 13.6h17.2l-2.1-8.2H5.5l-2.1 8.2Z"/><path d="M5.8 9.5h12.4M11.4 5.4l-.9 8.2M12.6 5.4l.9 8.2"/><path d="M12 13.6v5.1M8.6 18.7h6.8"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.6 10.6 12 3.9l8.4 6.7"/><path d="M5.9 9.5V20h12.2V9.5"/><path d="M9.9 20v-5.3h4.2V20"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20.2 3.8c.4 8.6-4.6 13.6-10.3 13.6a4.9 4.9 0 0 1-.7-9.8c4.1-.6 7.9-.2 11-3.8Z"/><path d="M4.1 20.2c1.4-4.6 4.1-7.9 8-10.1"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M3.9 17.2a8.1 8.1 0 1 1 16.2 0"/><path d="m12 17.2 4.3-4.8"/><circle cx="12" cy="17.2" r="1.3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.1V12l3.2 2.1"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.3M12 19.1v2.3M4.4 4.4 6 6M18 18l1.6 1.6M2.6 12h2.3M19.1 12h2.3M4.4 19.6 6 18M18 6l1.6-1.6"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M12 21.3v-8.8M9.7 21.3h4.6"/><circle cx="12" cy="11.1" r="1.4"/><path d="M12 9.7V3.4M13.2 11.8l5.4 3.1M10.8 11.8l-5.4 3.1"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.3 9.6A8.2 8.2 0 1 1 3.9 14"/><path d="M3.6 4.3v5.3h5.3"/></symbol>
+</defs></svg>
+
+<div class="stage">
+
+  <header class="masthead">
+    <div class="brand">
+      <b>ENGIE</b>
+      <span>India · Renewables</span>
+    </div>
+    <h1>Operating portfolio across seven states</h1>
+    <div class="spacer"></div>
+    <button class="reset" id="reset" type="button" hidden>
+      <svg aria-hidden="true"><use href="#i-reset"/></svg>
+      All India
+    </button>
+  </header>
+
+  <div class="deck">
+
+    <!-- ── left rail: the readout ─────────────────────────── -->
+    <section class="col col--rail" aria-label="Portfolio readout">
+      <div class="scope">
+        <p class="scope__eyebrow"><i></i><span id="scopeKind">Solar &amp; Wind</span></p>
+        <p class="scope__name" id="scopeName">All India</p>
+        <p class="scope__sub" id="scopeSub">7 states · 17 operating sites</p>
+      </div>
+
+      <div class="hero">
+        <p class="hero__label">Installed capacity</p>
+        <p class="hero__fig"><b id="heroVal" data-val="1455.41">1,455.41</b><em>MW</em></p>
+        <div class="hero__split" id="split" role="img" aria-label="Capacity split: solar 1,425.51 MW, wind 29.9 MW">
+          <i id="splitSolar" style="width:97.95%"></i>
+          <i id="splitWind" style="width:2.05%"></i>
+        </div>
+        <p class="hero__legend">
+          <span><b style="background:var(--solar)"></b> Solar <span id="mwSolar" style="color:var(--ink-2)">1,425.51</span></span>
+          <span><b style="background:var(--wind)"></b> Wind <span id="mwWind" style="color:var(--ink-2)">29.9</span></span>
+        </p>
+      </div>
+
+      <ul class="readout scroll" id="readout">
+        <li>
+          <svg class="ico" aria-hidden="true"><use href="#i-site"/></svg>
+          <span class="k">Operating sites</span>
+          <span class="v" id="vSites">17</span>
+        </li>
+        <li>
+          <svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>
+          <span class="k">Homes illuminated<small id="vHomesSub">across seven states</small></span>
+          <span class="v" id="vHomes">0.75<u>MN</u></span>
+        </li>
+        <li>
+          <svg class="ico" aria-hidden="true"><use href="#i-leaf"/></svg>
+          <span class="k">CO<sub>2</sub> avoided<small>per year</small></span>
+          <span class="v" id="vCo2">1.90<u>mT</u></span>
+        </li>
+        <li>
+          <svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg>
+          <span class="k">Generated<small>2023</small></span>
+          <span class="v" id="vGen">1,452.1<u>MWH</u></span>
+        </li>
+        <li>
+          <svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>
+          <span class="k">Production tenure</span>
+          <span class="v">25<u>YRS</u></span>
+        </li>
+      </ul>
+
+      <div class="share">
+        <p class="share__k" id="shareK">Largest state</p>
+        <p class="share__v"><b id="shareName">Gujarat</b><span id="sharePct">43.3%</span></p>
+        <div class="share__meter"><i id="shareBar" style="transform:scaleX(0)"></i></div>
+        <p class="share__note" id="shareNote">of the 1,455.41 MW Indian portfolio</p>
+      </div>
+    </section>
+
+    <!-- ── centre: the map ────────────────────────────────── -->
+    <section class="col col--map" aria-label="Map of ENGIE sites in India">
+      <div class="mapbox" id="mapbox">
+        <div class="mapstate" id="mapLoading">
+          <div class="bar"><i></i></div>
+          <p>Loading map geometry…</p>
+        </div>
+        <div class="pins" id="pins" aria-hidden="true"></div>
+      </div>
+      <p class="mapnote" id="mapnote">Select a state or a numbered pin</p>
+    </section>
+
+    <!-- ── right: index + detail ──────────────────────────── -->
+    <section class="col col--index" aria-label="State index">
+      <div class="tabs" role="tablist">
+        <button class="tab" id="tabSites" role="tab" aria-selected="true" aria-controls="paneSites" type="button">Sites</button>
+        <button class="tab" id="tabData" role="tab" aria-selected="false" aria-controls="paneData" type="button">Data</button>
+      </div>
+
+      <div class="pane" id="paneSites" role="tabpanel" aria-labelledby="tabSites">
+        <ul class="index scroll" id="index"></ul>
+        <div class="detail scroll" id="detail"></div>
+      </div>
+
+      <div class="pane" id="paneData" role="tabpanel" aria-labelledby="tabData" hidden>
+        <div class="tablewrap scroll">
+          <table id="table">
+            <caption>All figures, seven states</caption>
+            <thead>
+              <tr>
+                <th scope="col">State</th><th scope="col">MW</th><th scope="col">Sites</th>
+                <th scope="col">Homes MN</th><th scope="col">CO₂ mT</th><th scope="col">2023 MWH</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+            <tfoot>
+              <tr><td>Total</td><td>1,455.41</td><td>17</td><td>0.75</td><td>1.90</td><td>1,452.1</td></tr>
+            </tfoot>
+          </table>
+          <p class="tablenote">Figures as supplied. Generation is for 2023; homes illuminated
+          are shown against total state population. Every state runs a 25-year production tenure.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span class="key"><i style="background:var(--solar)"></i> Solar</span>
+    <span class="key"><i style="background:var(--wind)"></i> Wind</span>
+    <span class="sep"></span>
+    <span>25-year power production tenure</span>
+    <span class="end">Generation figures marked 2023 · homes illuminated shown against state population</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ------------------------------------------------------------------
+   Data — ENGIE India state-wise renewable portfolio, as supplied.
+   x/y are percentages of the map viewBox (pole-of-inaccessibility
+   anchors computed from the state geometry, so a pin always lands
+   inside its own state).
+   ------------------------------------------------------------------ */
+const S = [
+  { n:1, key:"up", name:"Uttar Pradesh", kind:"Solar", mw:75, sites:1, homes:0.04, pop:0.08, co2:0.10, gen:145.1, x:43.50, y:35.46,
+    ents:[["Enviro Solaire Pvt Ltd",75,"solar"]] },
+  { n:2, key:"pb", name:"Punjab", kind:"Solar", mw:56.25, sites:3, homes:0.03, pop:0.43, co2:0.07, gen:103, x:26.97, y:22.62,
+    ents:[["Solar direct Projects India Pvt Ltd",15.75,"solar"],["Solaire Power Pvt Ltd",20.25,"solar"],["Solaire Urja Pvt Ltd",20.25,"solar"]] },
+  { n:3, key:"tn", name:"Tamil Nadu", kind:"Solar", mw:220, sites:1, homes:0.18, pop:0.93, co2:0.37, gen:559, x:35.01, y:88.75,
+    ents:[["Vivid Solaire Energy Pvt Ltd",220,"solar"]] },
+  { n:4, key:"rj", name:"Rajasthan", kind:"Solar", mw:175.51, sites:5, homes:0.12, pop:0.59, co2:0.47, gen:5, x:21.02, y:35.15,
+    ents:[["Pokaran Solaire Energy Pvt Ltd",4.76,"solar"],["Northern Solaire Prakash Pvt Ltd",20.25,"solar"],["Suryauday Solaire Prakash Pvt Ltd",10.5,"solar"],["Solaire Surya Urja Pvt Ltd-8",70,"solar"],["Solaire Surya Urja Pvt Ltd-10",70,"solar"]] },
+  { n:5, key:"ap", name:"Andhra Pradesh", kind:"Solar", mw:250, sites:1, homes:0.17, pop:1.30, co2:0.36, gen:542, x:37.22, y:75.81,
+    ents:[["Solaire Surya Urja Pvt Ltd",250,"solar"]] },
+  { n:6, key:"tg", name:"Telangana", kind:"Solar", mw:48.75, sites:3, homes:0.03, pop:0.31, co2:0.06, gen:93, x:37.88, y:65.55,
+    ents:[["Ujjavala Tejas Solaire Urja Pvt Ltd",19.5,"solar"],["Suprasanna Solaire Energy Pvt Ltd",19.5,"solar"],["Neerjara Solaire Urja Pvt Ltd",9.75,"solar"]] },
+  { n:7, key:"gj", name:"Gujarat", kind:"Solar & Wind", mw:629.9, sites:3, homes:0.18, pop:0.99, co2:0.47, gen:5, x:13.75, y:46.24,
+    ents:[["Betam Wind Energy Pvt Ltd",29.9,"wind"],["Enren Solar Pvt Ltd",200,"solar"],["Enren Energy Pvt Ltd",400,"solar"]] }
+];
+
+const sum = k => S.reduce((a, s) => a + s[k], 0);
+const TOTAL = {
+  name:"All India", kind:"Solar & Wind",
+  mw:sum("mw"), sites:sum("sites"), homes:sum("homes"), co2:sum("co2"), gen:sum("gen"),
+  sub:"7 states · 17 operating sites"
+};
+const WIND_MW = S.flatMap(s => s.ents).filter(e => e[2] === "wind").reduce((a, e) => a + e[1], 0);
+const SOLAR_MW = TOTAL.mw - WIND_MW;
+const MAX_MW = Math.max(...S.map(s => s.mw));
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fmt = (v, d = 2) => v.toLocaleString("en-IN", { minimumFractionDigits:d, maximumFractionDigits:d });
+const fmtMW = v => Number.isInteger(v) ? v.toLocaleString("en-IN") : fmt(v, 2).replace(/0$/, "");
+const $ = id => document.getElementById(id);
+
+/* ------------------------------------------------------------------ */
+const mapbox = $("mapbox"), pinWrap = $("pins"), indexEl = $("index"),
+      detailEl = $("detail"), tbody = $("tbody"), resetBtn = $("reset");
+let sel = null;         // selected state key, or null for All India
+let paths = {};         // key -> <g class="state">
+
+/* ---------- index list + pins + table ---------- */
+S.forEach((s, i) => {
+  // index row
+  const li = document.createElement("li");
+  li.innerHTML = `
+    <button class="row" type="button" data-key="${s.key}" aria-pressed="false">
+      <span class="row__n">${s.n}</span>
+      <span class="row__name">${s.name}
+        <svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg>
+        ${s.kind.includes("Wind") ? '<svg class="ico wind" aria-hidden="true"><use href="#i-wind"/></svg>' : ""}
+      </span>
+      <span class="row__mw">${fmtMW(s.mw)}<u>MW</u></span>
+      <span class="row__meter"><i style="--m:${(s.mw / MAX_MW).toFixed(4)}"></i></span>
+    </button>`;
+  indexEl.appendChild(li);
+
+  // pin
+  const pin = document.createElement("button");
+  pin.className = "pin";
+  pin.type = "button";
+  pin.dataset.key = s.key;
+  pin.style.cssText = `left:${s.x}%;top:${s.y}%;--i:${i}`;
+  pin.setAttribute("aria-label", `${s.name}: ${fmtMW(s.mw)} megawatts across ${s.sites} site${s.sites > 1 ? "s" : ""}`);
+  pin.innerHTML = `${s.n}
+    ${s.kind.includes("Wind") ? '<i class="flag"></i>' : ""}
+    <span class="chip"><b>${s.name}</b><span>${fmtMW(s.mw)} MW</span></span>`;
+  pinWrap.appendChild(pin);
+
+  // table row
+  const tr = document.createElement("tr");
+  tr.dataset.key = s.key;
+  tr.innerHTML = `<td>${s.n}. ${s.name}</td><td>${fmtMW(s.mw)}</td><td>${s.sites}</td>
+                  <td>${fmt(s.homes, 2)}</td><td>${fmt(s.co2, 2)}</td><td>${s.gen.toLocaleString("en-IN")}</td>`;
+  tbody.appendChild(tr);
+});
+pinWrap.removeAttribute("aria-hidden");
+
+// meters fill after paint
+requestAnimationFrame(() => {
+  indexEl.querySelectorAll(".row__meter i").forEach((el, i) => {
+    const go = () => { el.style.transform = `scaleX(${el.style.getPropertyValue("--m")})`; };
+    REDUCED ? go() : setTimeout(go, 420 + i * 70);
+  });
+});
+
+/* ---------- number rolling ---------- */
+function roll(el, to, dec, suffix = "") {
+  const from = parseFloat(el.dataset.val ?? "0") || 0;
+  el.dataset.val = to;
+  const paint = v => {
+    const txt = dec === 0 ? Math.round(v).toLocaleString("en-IN") : fmt(v, dec);
+    el.firstChild ? (el.firstChild.nodeValue = txt) : (el.textContent = txt);
+  };
+  if (REDUCED || from === to) return paint(to);
+  const t0 = performance.now(), D = 520;
+  const step = t => {
+    const p = Math.min(1, (t - t0) / D);
+    paint(from + (to - from) * (1 - Math.pow(2, -9 * p)));
+    if (p < 1) requestAnimationFrame(step); else paint(to);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------- render the readout for a scope ---------- */
+function render(key) {
+  const s = key ? S.find(x => x.key === key) : null;
+  const d = s || TOTAL;
+
+  $("scopeName").textContent = d.name;
+  $("scopeKind").textContent = d.kind;
+  $("scopeSub").textContent = s
+    ? `${s.sites} site${s.sites > 1 ? "s" : ""} · ${s.ents.length} project entit${s.ents.length > 1 ? "ies" : "y"}`
+    : TOTAL.sub;
+
+  roll($("heroVal"), d.mw, 2);
+  roll($("vSites"), d.sites, 0);
+  roll($("vHomes"), d.homes, 2);
+  roll($("vCo2"), d.co2, 2);
+  roll($("vGen"), d.gen, 1);
+
+  $("vHomesSub").textContent = s
+    ? `${fmt(s.pop, 2)}% of state population`
+    : "across seven states";
+
+  // solar / wind split for the scope
+  const wind = (s ? s.ents : S.flatMap(x => x.ents)).filter(e => e[2] === "wind").reduce((a, e) => a + e[1], 0);
+  const solar = d.mw - wind;
+  const pw = (wind / d.mw) * 100;
+  $("splitSolar").style.width = (100 - pw) + "%";
+  $("splitWind").style.width = pw + "%";
+  $("mwSolar").textContent = fmtMW(solar);
+  $("mwWind").textContent = wind ? fmtMW(wind) : "—";
+  $("split").setAttribute("aria-label",
+    `Capacity split: solar ${fmtMW(solar)} MW, wind ${wind ? fmtMW(wind) + " MW" : "none"}`);
+
+  // detail panel — every entity, filtered to the scope
+  const list = (s ? [s] : S).flatMap(st => st.ents.map(e => ({ st, e })));
+  detailEl.innerHTML =
+    `<div class="detail__head"><h2>Project entities</h2><em>${list.length}</em></div>
+     ${s ? "" : `<p class="detail__lede">All ${list.length} entities, ${fmtMW(SOLAR_MW)} MW solar and
+        ${fmtMW(WIND_MW)} MW wind. Select a state to filter.</p>`}
+     <ul class="ents">${list.map(({ st, e: [name, mw, kind] }) => `
+       <li>
+         <svg class="ico ${kind === "wind" ? "wind" : ""}" aria-hidden="true"><use href="#i-${kind === "wind" ? "wind" : "sun"}"/></svg>
+         <span class="n">${name}${s ? "" : `<i>${st.n} · ${st.name}</i>`}</span>
+         <span class="mw">${fmtMW(mw)} MW</span>
+       </li>`).join("")}</ul>`;
+  detailEl.scrollTop = 0;
+
+  // rail anchor: this scope's share of the national portfolio
+  const top = S.reduce((a, x) => x.mw > a.mw ? x : a);
+  const shown = s || top;
+  const pct = (shown.mw / TOTAL.mw) * 100;
+  $("shareK").textContent = s ? "Share of portfolio" : "Largest state";
+  $("shareName").textContent = shown.name;
+  $("sharePct").textContent = fmt(pct, 1) + "%";
+  $("shareBar").style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
+  $("shareNote").textContent = `${fmtMW(shown.mw)} MW of the ${fmt(TOTAL.mw, 2)} MW Indian portfolio`;
+  $("mapnote").textContent = s ? `${shown.n} · ${shown.name}` : "Select a state or a numbered pin";
+
+  // marks
+  mapbox.classList.toggle("has-sel", !!key);
+  Object.entries(paths).forEach(([k, g]) => g.classList.toggle("is-on", k === key));
+  pinWrap.querySelectorAll(".pin").forEach(p => p.classList.toggle("is-on", p.dataset.key === key));
+  indexEl.querySelectorAll(".row").forEach(r => {
+    const on = r.dataset.key === key;
+    r.classList.toggle("is-on", on);
+    r.setAttribute("aria-pressed", String(on));
+  });
+  tbody.querySelectorAll("tr").forEach(r => r.classList.toggle("is-on", r.dataset.key === key));
+  resetBtn.hidden = !key;
+}
+
+/* ---------- interaction ---------- */
+const select = key => { sel = (sel === key) ? null : key; render(sel); };
+const hot = (key, on) => {
+  if (paths[key]) paths[key].classList.toggle("is-hot", on);
+  const p = pinWrap.querySelector(`.pin[data-key="${key}"]`);
+  if (p) p.classList.toggle("is-hot", on);
+};
+
+function bindHover(el, key) {
+  el.addEventListener("mouseenter", () => hot(key, true));
+  el.addEventListener("mouseleave", () => hot(key, false));
+  el.addEventListener("focus", () => hot(key, true));
+  el.addEventListener("blur", () => hot(key, false));
+}
+
+pinWrap.querySelectorAll(".pin").forEach(p => {
+  p.addEventListener("click", () => select(p.dataset.key));
+  bindHover(p, p.dataset.key);
+});
+indexEl.querySelectorAll(".row").forEach(r => {
+  r.addEventListener("click", () => select(r.dataset.key));
+  bindHover(r, r.dataset.key);
+});
+tbody.querySelectorAll("tr").forEach(r => {
+  r.addEventListener("click", () => select(r.dataset.key));
+  bindHover(r, r.dataset.key);
+});
+resetBtn.addEventListener("click", () => { sel = null; render(null); });
+addEventListener("keydown", e => { if (e.key === "Escape" && sel) { sel = null; render(null); } });
+
+// roving arrow keys through the index
+indexEl.addEventListener("keydown", e => {
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  const rows = [...indexEl.querySelectorAll(".row")];
+  const i = rows.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  rows[(i + (e.key === "ArrowDown" ? 1 : rows.length - 1)) % rows.length].focus();
+});
+
+// tabs
+const tabs = [[$("tabSites"), $("paneSites")], [$("tabData"), $("paneData")]];
+tabs.forEach(([tab, pane]) => tab.addEventListener("click", () => {
+  tabs.forEach(([t, p]) => {
+    const on = t === tab;
+    t.setAttribute("aria-selected", String(on));
+    p.hidden = !on;
+  });
+  pane.hidden = false;
+}));
+
+/* ---------- map geometry ---------- */
+fetch("assets/india-map.svg")
+  .then(r => { if (!r.ok) throw new Error(`${r.status} ${r.statusText}`); return r.text(); })
+  .then(txt => {
+    $("mapLoading").remove();
+    mapbox.insertAdjacentHTML("afterbegin", txt);
+    S.forEach((s, i) => {
+      const g = mapbox.querySelector(`#state-${s.key}`);
+      if (!g) return;
+      paths[s.key] = g;
+      g.style.setProperty("--i", i);
+      g.addEventListener("click", () => select(s.key));
+      g.addEventListener("mouseenter", () => hot(s.key, true));
+      g.addEventListener("mouseleave", () => hot(s.key, false));
+    });
+    render(sel);
+
+    // the pins land in index order, after their state lights up
+    pinWrap.querySelectorAll(".pin").forEach((p, i) => {
+      REDUCED ? p.classList.add("in") : setTimeout(() => p.classList.add("in"), 380 + i * 90);
+    });
+  })
+  .catch(err => {
+    pinWrap.hidden = true;
+    const box = $("mapLoading");
+    box.innerHTML = `<p><strong style="color:var(--ink-2)">Map geometry unavailable.</strong><br>
+      assets/india-map.svg could not be loaded (${err.message}). The portfolio figures
+      on this page are unaffected — use the index and Data tab.</p>`;
+  });
+
+render(null);
+})();
+</script>
+</body>
+</html>
