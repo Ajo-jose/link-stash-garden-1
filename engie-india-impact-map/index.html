@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENGIE India — Positive Impact Map</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23002A6E'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%2300B39F' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%2335B6F0'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/lato-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="./vendor/gsap.min.js"></script>
+<script src="./vendor/lottie.min.js"></script>
+<script src="./india-map-data.js"></script>
+<style>
+/* Lato is self-hosted so the board renders identically with no third-party
+   requests — this runs as an always-on kiosk display. Lato ships no 500/600
+   cut, so those weights resolve to 400/700 exactly as Google Fonts serves them. */
+@font-face{font-family:'Lato';font-style:normal;font-weight:300;font-display:swap;src:url('assets/fonts/lato-latin-300-normal.woff2') format('woff2');}
+@font-face{font-family:'Lato';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/lato-latin-400-normal.woff2') format('woff2');}
+@font-face{font-family:'Lato';font-style:normal;font-weight:700;font-display:swap;src:url('assets/fonts/lato-latin-700-normal.woff2') format('woff2');}
+
+:root{
+  --green:#00B39F; --blue:#35B6F0; --navy:#002A6E; --white:#FFFFFF;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Lato',sans-serif;background:var(--navy);}
+button{font-family:inherit;}
+
+@keyframes engineBgDots{0%{background-position:0 0;}100%{background-position:36px 36px;}}
+@keyframes ringPulse{0%{transform:scale(1);opacity:.5;}100%{transform:scale(2.6);opacity:0;}}
+@keyframes pillTimerFill{0%{width:0%;}100%{width:100%;}}
+
+.glass-card{
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(0,42,110,.42);
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:4px;
+  min-height:0;
+  overflow:hidden;
+  padding:clamp(12px,1.8vh,20px) clamp(14px,1.4vw,22px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.glass-card.is-wide{grid-column:1 / -1;}
+.glass-card.is-sites{grid-column:1 / -1;justify-content:flex-start;}
+
+/* ---------- shell ---------- */
+.stage{
+  height:100dvh;height:100vh;width:100%;
+  display:grid;grid-template-rows:auto 1fr auto;
+  overflow:hidden;position:relative;color:#fff;
+  padding:clamp(16px,2.6vh,28px) clamp(20px,3vw,40px) clamp(14px,2.2vh,24px);
+  gap:clamp(12px,2vh,20px);
+}
+.stage__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;}
+.stage__scrim{
+  position:absolute;inset:0;z-index:0;
+  background:linear-gradient(115deg, rgba(0,42,110,.34) 0%, rgba(0,42,110,.30) 40%, rgba(0,26,72,.62) 70%, rgba(0,26,72,.78) 100%);
+}
+.stage__dots{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size:36px 36px;
+  animation:engineBgDots 6s linear infinite;
+}
+
+/* ---------- header ---------- */
+.masthead{
+  position:relative;z-index:1;height:clamp(36px,5vh,44px);min-width:0;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.masthead__brand{font-size:24px;font-weight:700;letter-spacing:0.04em;color:#fff;}
+.rail{
+  position:relative;display:flex;gap:8px;align-items:center;
+  min-width:0;flex:1 1 auto;justify-content:flex-end;overflow:hidden;
+}
+.rail__highlight{
+  position:absolute;top:0;left:0;height:100%;width:0;border-radius:999px;
+  background:var(--blue);box-shadow:0 0 24px rgba(53,182,240,.4);pointer-events:none;
+}
+.pill{
+  position:relative;z-index:1;height:clamp(32px,4.4vh,38px);
+  padding:0 clamp(12px,1.2vw,18px);border-radius:999px;
+  display:inline-flex;align-items:center;flex:0 0 auto;
+  cursor:pointer;white-space:nowrap;overflow:hidden;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.16);
+  transition:background 180ms ease, border-color 180ms ease;
+}
+.rail.is-compact .pill{padding:0 12px;}
+.pill[aria-pressed="true"]{background:transparent;border-color:transparent;}
+.pill__timer{
+  position:absolute;left:0;top:0;bottom:0;border-radius:999px;
+  background:rgba(255,255,255,.35);width:0%;
+  animation:pillTimerFill 3000ms linear forwards;
+}
+.pill__badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:50%;
+  background:rgba(255,255,255,.10);color:#FFFFFF;
+  font-size:10px;font-weight:600;margin-right:8px;flex:0 0 auto;
+  transition:color 250ms ease, background 250ms ease;
+}
+.pill[aria-pressed="true"] .pill__badge{background:rgba(0,42,110,.22);color:#002A6E;}
+.rail.is-compact .pill__badge{display:none;}
+.pill__label{
+  font-size:clamp(10px,.85vw,12px);font-weight:500;text-transform:uppercase;
+  letter-spacing:0.1em;white-space:nowrap;color:rgba(255,255,255,.65);
+  transition:color 250ms ease;
+}
+.pill[aria-pressed="true"] .pill__label{color:#002A6E;}
+
+/* ---------- main ---------- */
+.board{
+  position:relative;z-index:1;min-height:0;min-width:0;height:100%;
+  display:grid;grid-template-columns:30fr 34fr 36fr;
+  gap:clamp(20px,2.5vw,40px);align-items:center;
+}
+.summary{
+  height:100%;min-height:0;min-width:0;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.summary__eyebrow{
+  display:inline-block;background:var(--blue);color:#fff;
+  font-size:clamp(11px,.9vw,13px);font-weight:500;
+  padding:6px 14px;border-radius:3px;width:fit-content;
+}
+.summary__state{
+  margin:clamp(8px,1.4vh,14px) 0 0;
+  font-size:clamp(24px, 2.38vw + .42vh, 43px);
+  font-weight:700;text-transform:uppercase;color:var(--green);line-height:.95;
+}
+.summary__type{
+  margin:6px 0 0;font-size:clamp(18px,1.7vw,26px);
+  font-weight:400;color:#fff;text-transform:uppercase;
+}
+.summary__rule{width:200px;height:1px;background:rgba(255,255,255,.28);margin:clamp(10px,1.6vh,18px) 0;}
+.summary__body{
+  margin:0 0 8px;font-size:clamp(12px,.95vw,14px);line-height:1.6;
+  color:rgba(255,255,255,.84);max-width:42ch;
+  text-shadow:0 1px 12px rgba(0,20,60,.5);
+}
+.summary__body:last-child{margin-bottom:0;}
+@media (max-height:768px){ .engie-body-p2{display:none;} }
+
+.mapwrap{
+  height:100%;min-height:0;min-width:0;margin:0;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;position:relative;
+}
+.mapwrap svg{width:100%;height:100%;max-height:100%;display:block;}
+.map__base{fill:rgba(10,30,70,.5);}
+/* The geo paths live in a ~3700-unit viewBox, so an unscaled 1-unit stroke would
+   render thinner than a hairline. non-scaling-stroke keeps every outline at its
+   intended screen width no matter how the map is scaled to fit. */
+.map__state{
+  fill:rgba(10,30,70,.85);
+  stroke:rgba(255,255,255,.45);stroke-width:1;
+  vector-effect:non-scaling-stroke;
+  cursor:pointer;transition:fill 0.45s ease;
+}
+.map__state[aria-pressed="true"]{fill:rgba(0,179,159,1);filter:url(#activeGlow);}
+.map__state:focus{outline:none;stroke:var(--blue);stroke-width:3;}
+.map__marker{
+  fill:rgba(255,255,255,.25);stroke:rgba(255,255,255,.6);stroke-width:0;
+  vector-effect:non-scaling-stroke;
+  transition:r 0.2s ease, fill 0.2s ease;
+}
+.map__marker.is-selected{fill:var(--blue);stroke-width:1.5;}
+.map__ring{
+  fill:none;stroke:var(--blue);stroke-width:2;
+  vector-effect:non-scaling-stroke;
+  transform-box:fill-box;transform-origin:center;
+  animation:ringPulse 2.4s ease-out infinite;
+}
+.map__ring--delayed{animation-delay:0.8s;}
+
+/* ---------- stat cards ---------- */
+.cards{
+  height:auto;max-height:100%;min-height:0;min-width:0;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-rows:auto auto auto auto;
+  gap:clamp(8px,1.2vh,14px);align-self:center;
+}
+.stat{display:flex;align-items:center;gap:10px;}
+.stat--hero{gap:14px;}
+.stat__icon{width:clamp(28px,2.8vw,40px);height:clamp(28px,2.8vw,40px);flex:0 0 auto;}
+.stat__icon--hero{width:clamp(40px,4.2vw,60px);height:clamp(40px,4.2vw,60px);}
+.stat__label{
+  font-size:clamp(9px,.75vw,11px);font-weight:700;text-transform:uppercase;
+  letter-spacing:0.14em;color:rgba(255,255,255,.64);margin-top:4px;
+}
+.stat__label--hero{margin:0 0 6px;}
+.stat__value{font-size:clamp(20px, 1.9vw, 28px);font-weight:600;color:#FFFFFF;}
+.stat__hero-value{font-size:clamp(34px, 3vw + .5vh, 56px);font-weight:300;color:#fff;}
+.stat__hero-unit{font-size:0.4em;font-weight:300;color:#fff;margin-left:8px;}
+.stat__note{
+  font-size:clamp(9px,.75vw,11px);color:rgba(255,255,255,.46);
+  margin-top:3px;padding-left:calc(clamp(28px,2.8vw,40px) + 10px);
+}
+.tabular{font-variant-numeric:tabular-nums;}
+
+.sites__heading{
+  font-size:clamp(10px,.9vw,12px);font-weight:700;text-transform:uppercase;
+  letter-spacing:0.12em;color:var(--blue);
+  margin-bottom:clamp(8px,1.2vh,14px);flex:0 0 auto;
+}
+.sites__list{min-height:0;overflow:hidden;}
+.site{display:flex;align-items:baseline;gap:12px;padding:clamp(7px,1vh,11px) 0;border-bottom:1px solid rgba(255,255,255,.12);}
+.site:last-child{border-bottom:none;}
+.site__bar{width:2px;align-self:stretch;background:var(--green);flex:0 0 auto;}
+.site__name{
+  font-size:clamp(13px, 1.15vw, 16px);font-weight:400;color:#FFFFFF;
+  flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;padding-right:12px;
+}
+.site__mw{font-size:clamp(11px, 1vw, 14px);font-weight:600;color:#FFFFFF;white-space:nowrap;flex:0 0 auto;}
+.site__source{color:var(--blue);}
+.sites__more{padding:6px 0 0;font-size:clamp(10px,.85vw,12px);color:rgba(255,255,255,.55);}
+
+/* ---------- footer ---------- */
+.footnote{
+  position:relative;z-index:1;height:clamp(64px,10vh,92px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
+}
+.footnote__lead{margin:2px 0 0;font-size:clamp(18px,2.2vw,32px);font-weight:700;color:var(--blue);}
+.footnote__sub{margin:0;font-size:clamp(12px,1vw,15px);color:rgba(255,255,255,.86);}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}
+  .map__ring{opacity:0;}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <img class="stage__bg" src="assets/bg.jpg" alt="">
+  <div class="stage__scrim" aria-hidden="true"></div>
+  <div class="stage__dots" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <span class="masthead__brand">ENGIE IMPACT</span>
+    <div class="rail" id="rail">
+      <div class="rail__highlight" id="railHighlight" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <main class="board">
+    <div class="summary">
+      <div class="summary__eyebrow">Positive impact data for</div>
+      <h1 class="summary__state" id="stateName"></h1>
+      <p class="summary__type" id="stateType"></p>
+      <div class="summary__rule"></div>
+      <p class="summary__body">ENGIE India is dedicated to driving the country's energy transition, delivering clean, reliable power through long-term renewable infrastructure.</p>
+      <p class="summary__body engie-body-p2">Each project reflects a lasting commitment to the communities and landscapes it serves, powering homes for 25 years and beyond.</p>
+    </div>
+
+    <figure class="mapwrap">
+      <svg id="map" role="img" aria-label="Map of India showing ENGIE renewable energy project locations, numbered" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <filter id="activeGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="8" result="blur"></feGaussianBlur>
+            <feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+          </filter>
+        </defs>
+        <path id="mapBase" class="map__base" aria-hidden="true"></path>
+        <g id="mapStates"></g>
+        <g id="mapMarkers" aria-hidden="true" style="pointer-events:none;"></g>
+      </svg>
+    </figure>
+
+    <div class="cards" id="cards">
+      <div class="glass-card is-wide" data-card="hero">
+        <div class="stat stat--hero">
+          <div class="stat__icon stat__icon--hero" id="lottieBattery" aria-hidden="true"></div>
+          <div>
+            <div class="stat__label stat__label--hero">Energy Capacity</div>
+            <div class="tabular"><span class="stat__hero-value" id="capacityValue">0</span><span class="stat__hero-unit">MW</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card is-sites" data-card="sites" id="sitesCard">
+        <div class="sites__heading">Project Sites (<span id="sitesCount">0</span>)</div>
+        <div class="sites__list" id="sitesList"></div>
+      </div>
+
+      <div class="glass-card" data-card="tenure">
+        <div class="stat">
+          <div class="stat__icon" id="lottieClock" aria-hidden="true"></div>
+          <div>
+            <div class="stat__value" id="tenureValue">0 Yrs</div>
+            <div class="stat__label">Power Production Tenure</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card" data-card="co2">
+        <div class="stat">
+          <div class="stat__icon" id="lottieCloud" aria-hidden="true"></div>
+          <div>
+            <div class="stat__value" id="co2Value">0</div>
+            <div class="stat__label">CO₂ Avoided / Year</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card" data-card="homes">
+        <div class="stat">
+          <div class="stat__icon" id="lottieHome" aria-hidden="true"></div>
+          <div>
+            <div class="stat__value" id="homesValue">0</div>
+            <div class="stat__label">Homes Illuminated</div>
+          </div>
+        </div>
+        <div class="stat__note" id="homesNote"></div>
+      </div>
+
+      <div class="glass-card" data-card="mwh">
+        <div class="stat">
+          <div class="stat__icon" id="lottieSolar" aria-hidden="true"></div>
+          <div>
+            <div class="stat__value" id="mwhValue">0</div>
+            <div class="stat__label">MWH Generated (2023)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footnote">
+    <p class="footnote__lead">2045 Net Zero Commitment</p>
+    <p class="footnote__sub">ENGIE is proud to be supporting the energy transition of India and its</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STATES = [
+    { id:"uttar-pradesh", name:"Uttar Pradesh", type:"Solar Power", capacityMW:75, homesMN:0.04, populationPct:0.08, tenureYears:25, co2MTons:0.10, generatedMWH:145.1, sites:1,
+      projects:[ {name:"Enviro Solaire Pvt Ltd", mw:75, source:"SOLAR"} ] },
+    { id:"gujarat", name:"Gujarat", type:"Solar & Wind Power", capacityMW:629.9, homesMN:0.18, populationPct:0.99, tenureYears:25, co2MTons:0.47, generatedMWH:5, sites:3,
+      projects:[ {name:"Betam Wind Energy Pvt Ltd", mw:29.9, source:"WIND"}, {name:"Enren Solar Pvt Ltd", mw:200, source:"SOLAR"}, {name:"Enren Energy Pvt Ltd", mw:400, source:"SOLAR"} ] },
+    { id:"andhra-pradesh", name:"Andhra Pradesh", type:"Solar Power", capacityMW:250, homesMN:0.17, populationPct:1.30, tenureYears:25, co2MTons:0.36, generatedMWH:542, sites:1,
+      projects:[ {name:"Solaire Surya Urja Pvt Ltd", mw:250, source:"SOLAR"} ] },
+    { id:"tamil-nadu", name:"Tamilnadu", type:"Solar Power", capacityMW:220, homesMN:0.18, populationPct:0.93, tenureYears:25, co2MTons:0.37, generatedMWH:559, sites:1,
+      projects:[ {name:"Vivid Solaire Energy Pvt Ltd", mw:220, source:"SOLAR"} ] },
+    { id:"rajasthan", name:"Rajasthan", type:"Solar Power", capacityMW:175.51, homesMN:0.12, populationPct:0.59, tenureYears:25, co2MTons:0.47, generatedMWH:5, sites:5,
+      projects:[ {name:"Pokaran Solaire Energy Pvt Ltd", mw:4.76, source:"SOLAR"}, {name:"Northern Solaire Prakash Pvt Ltd", mw:20.25, source:"SOLAR"}, {name:"Suryauday Solaire Prakash Pvt Ltd", mw:10.5, source:"SOLAR"}, {name:"Solaire Surya Urja Pvt Ltd-8", mw:70, source:"SOLAR"}, {name:"Solaire Surya Urja Pvt Ltd-10", mw:70, source:"SOLAR"} ] },
+    { id:"punjab", name:"Punjab", type:"Solar Power", capacityMW:56.25, homesMN:0.03, populationPct:0.43, tenureYears:25, co2MTons:0.07, generatedMWH:103, sites:3,
+      projects:[ {name:"Solar Direct Projects India Pvt Ltd", mw:15.75, source:"SOLAR"}, {name:"Solaire Power Pvt Ltd", mw:20.25, source:"SOLAR"}, {name:"Solaire Urja Pvt Ltd", mw:20.25, source:"SOLAR"} ] },
+    { id:"telangana", name:"Telengana", type:"Solar Power", capacityMW:48.75, homesMN:0.03, populationPct:0.31, tenureYears:25, co2MTons:0.06, generatedMWH:93, sites:3,
+      projects:[ {name:"Ujjavala Tejas Solaire Urja Pvt Ltd", mw:19.5, source:"SOLAR"}, {name:"Suprasanna Solaire Energy Pvt Ltd", mw:19.5, source:"SOLAR"}, {name:"Neerjara Solaire Urja Pvt Ltd", mw:9.75, source:"SOLAR"} ] }
+  ];
+
+  // Rail / marker ordering and keyboard traversal both run largest-capacity first.
+  var ORDER_IDS = STATES.slice().sort(function (a, b) { return b.capacityMW - a.capacityMW; }).map(function (s) { return s.id; });
+  var AUTO_ADVANCE_MS = 3000;
+  var MAX_MW = Math.max.apply(null, STATES.map(function (s) { return s.capacityMW; }));
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var GEO = window.INDIA_GEO || { viewBox: '0 0 4000 4000', base: { d: '' }, states: {} };
+
+  // Marker radii were authored against a ~480-unit canvas; the shipped geo data
+  // uses a far larger one, so rebase them onto whatever viewBox is loaded.
+  var VIEWBOX_W = parseFloat((GEO.viewBox || '').split(/\s+/)[2]) || 480;
+  var MARKER_SCALE = VIEWBOX_W / 480;
+  function markerRadius(capacityMW) {
+    // Area tracks capacity, so radius scales with its square root.
+    return (5 + Math.sqrt(capacityMW / MAX_MW) * 7) * MARKER_SCALE;
+  }
+
+  function fmtHomes(v) { return v.toFixed(2) + ' MN'; }
+  function fmtPop(v) { return v.toFixed(2) + '%'; }
+  function fmtCO2(v) { return v.toFixed(2) + ' mTons'; }
+  function fmtMWH(v) { return Math.round(v).toLocaleString(); }
+  // Whole-number capacities read cleaner without decimals; fractional ones keep 2dp.
+  function capacityFormatter(target) {
+    var isInt = Number.isInteger(target);
+    return function (v) { return isInt ? String(Math.round(v)) : v.toFixed(2); };
+  }
+  function getStateData(id) {
+    return STATES.filter(function (s) { return s.id === id; })[0];
+  }
+
+  var el = {
+    rail: document.getElementById('rail'),
+    highlight: document.getElementById('railHighlight'),
+    mapBase: document.getElementById('mapBase'),
+    mapStates: document.getElementById('mapStates'),
+    mapMarkers: document.getElementById('mapMarkers'),
+    svg: document.getElementById('map'),
+    stateName: document.getElementById('stateName'),
+    stateType: document.getElementById('stateType'),
+    capacity: document.getElementById('capacityValue'),
+    tenure: document.getElementById('tenureValue'),
+    co2: document.getElementById('co2Value'),
+    homes: document.getElementById('homesValue'),
+    homesNote: document.getElementById('homesNote'),
+    mwh: document.getElementById('mwhValue'),
+    sitesCard: document.getElementById('sitesCard'),
+    sitesCount: document.getElementById('sitesCount'),
+    sitesList: document.getElementById('sitesList'),
+    cards: document.getElementById('cards')
+  };
+
+  var pills = {};      // id -> button
+  var paths = {};      // id -> <path>
+  var markers = {};    // id -> { circle, rings: <g> }
+  var cardEls = [].slice.call(el.cards.querySelectorAll('.glass-card'));
+
+  var selectedId = null;
+  var focusedId = null;
+  var autoTimer = null;
+  var motionMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reducedMotion = motionMQ ? motionMQ.matches : false;
+
+  function hasGsap() { return !!window.gsap; }
+
+  /* ---------------------------------------------------------------- build */
+
+  function buildRail() {
+    ORDER_IDS.forEach(function (id, i) {
+      var sd = getStateData(id);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill';
+      btn.setAttribute('aria-pressed', 'false');
+
+      var timer = document.createElement('span');
+      timer.className = 'pill__timer';
+      timer.hidden = true;
+
+      var badge = document.createElement('span');
+      badge.className = 'pill__badge';
+      badge.textContent = String(i + 1);
+
+      var label = document.createElement('span');
+      label.className = 'pill__label';
+      label.textContent = sd.name;
+
+      btn.appendChild(timer);
+      btn.appendChild(badge);
+      btn.appendChild(label);
+      btn.addEventListener('click', function () { selectState(id, true); });
+
+      el.rail.appendChild(btn);
+      pills[id] = btn;
+    });
+  }
+
+  function buildMap() {
+    el.svg.setAttribute('viewBox', GEO.viewBox);
+    el.mapBase.setAttribute('d', (GEO.base && GEO.base.d) || '');
+
+    ORDER_IDS.forEach(function (id, i) {
+      var geo = GEO.states[id] || { d: '', cx: 0, cy: 0 };
+      var sd = getStateData(id);
+      var number = i + 1;
+      var r = markerRadius(sd.capacityMW);
+
+      var path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', geo.d);
+      path.setAttribute('class', 'map__state');
+      path.setAttribute('role', 'button');
+      path.setAttribute('tabindex', '-1');
+      path.setAttribute('aria-pressed', 'false');
+      path.setAttribute('aria-label', number + ', ' + sd.name + ', ' + capacityFormatter(sd.capacityMW)(sd.capacityMW) + ' megawatts');
+      path.addEventListener('click', function () { selectState(id, true); });
+      path.addEventListener('keydown', function (e) { handleMapKeyDown(e, id); });
+      path.addEventListener('focus', function () { setFocused(id); });
+      el.mapStates.appendChild(path);
+      paths[id] = path;
+
+      var group = document.createElementNS(SVG_NS, 'g');
+      var rings = document.createElementNS(SVG_NS, 'g');
+      [0, 1].forEach(function (n) {
+        var ring = document.createElementNS(SVG_NS, 'circle');
+        ring.setAttribute('cx', geo.cx);
+        ring.setAttribute('cy', geo.cy);
+        ring.setAttribute('r', r);
+        ring.setAttribute('class', 'map__ring' + (n === 1 ? ' map__ring--delayed' : ''));
+        rings.appendChild(ring);
+      });
+      rings.style.display = 'none';
+
+      var dot = document.createElementNS(SVG_NS, 'circle');
+      dot.setAttribute('cx', geo.cx);
+      dot.setAttribute('cy', geo.cy);
+      dot.setAttribute('r', r);
+      dot.setAttribute('class', 'map__marker');
+
+      group.appendChild(rings);
+      group.appendChild(dot);
+      el.mapMarkers.appendChild(group);
+      markers[id] = { dot: dot, rings: rings };
+    });
+  }
+
+  /* --------------------------------------------------------------- render */
+
+  function paintSelection() {
+    ORDER_IDS.forEach(function (id) {
+      var isSelected = id === selectedId;
+      pills[id].setAttribute('aria-pressed', String(isSelected));
+      paths[id].setAttribute('aria-pressed', String(isSelected));
+      paths[id].setAttribute('tabindex', focusedId === id ? '0' : '-1');
+      markers[id].dot.classList.toggle('is-selected', isSelected);
+      markers[id].rings.style.display = isSelected && !reducedMotion ? '' : 'none';
+    });
+    restartPillTimer();
+  }
+
+  // The CSS fill animation only restarts on a fresh element, so swap the node in.
+  function restartPillTimer() {
+    ORDER_IDS.forEach(function (id) {
+      var pill = pills[id];
+      var old = pill.querySelector('.pill__timer');
+      var fresh = document.createElement('span');
+      fresh.className = 'pill__timer';
+      if (id === selectedId && !reducedMotion) {
+        fresh.style.animationDuration = AUTO_ADVANCE_MS + 'ms';
+      } else {
+        fresh.hidden = true;
+        fresh.style.animation = 'none';
+      }
+      pill.replaceChild(fresh, old);
+    });
+  }
+
+  function renderSites() {
+    var sd = getStateData(selectedId);
+    var projects = sd.projects;
+    var totalMW = projects.reduce(function (a, p) { return a + p.mw; }, 0);
+
+    el.sitesCount.textContent = String(sd.sites);
+
+    function paint(count) {
+      el.sitesList.textContent = '';
+      projects.slice(0, count).forEach(function (p) {
+        var row = document.createElement('div');
+        row.className = 'site';
+
+        var bar = document.createElement('div');
+        bar.className = 'site__bar';
+        bar.style.height = Math.max(14, (p.mw / totalMW) * 30) + 'px';
+
+        var name = document.createElement('span');
+        name.className = 'site__name';
+        name.textContent = p.name;
+
+        var mw = document.createElement('span');
+        mw.className = 'site__mw';
+        mw.appendChild(document.createTextNode(p.mw + ' MW '));
+        var source = document.createElement('span');
+        source.className = 'site__source';
+        source.textContent = '· ' + p.source;
+        mw.appendChild(source);
+
+        row.appendChild(bar);
+        row.appendChild(name);
+        row.appendChild(mw);
+        el.sitesList.appendChild(row);
+      });
+
+      if (count < projects.length) {
+        var more = document.createElement('div');
+        more.className = 'sites__more';
+        more.textContent = '+' + (projects.length - count) + ' more';
+        el.sitesList.appendChild(more);
+      }
+    }
+
+    // Drop rows one at a time until the list stops overflowing its card.
+    var count = projects.length;
+    paint(count);
+    while (count > 1 && el.sitesList.scrollHeight > el.sitesCard.clientHeight - 20) {
+      count -= 1;
+      paint(count);
+    }
+  }
+
+  function runCounter(node, target, formatFn, instant) {
+    if (!node) return;
+    if (instant || reducedMotion || !hasGsap()) {
+      node.textContent = formatFn(target);
+      return;
+    }
+    var obj = { v: 0 };
+    gsap.to(obj, {
+      v: target, duration: 0.7, ease: 'power2.out', overwrite: 'auto',
+      onUpdate: function () { node.textContent = formatFn(obj.v); },
+      onComplete: function () { node.textContent = formatFn(target); }
+    });
+  }
+
+  function runPanelEnter(instant) {
+    var sd = getStateData(selectedId);
+
+    el.stateName.textContent = sd.name;
+    el.stateType.textContent = sd.type;
+    el.tenure.textContent = sd.tenureYears + ' Yrs';
+    el.homesNote.textContent = fmtPop(sd.populationPct) + ' of state population';
+
+    runCounter(el.capacity, sd.capacityMW, capacityFormatter(sd.capacityMW), instant);
+    runCounter(el.co2, sd.co2MTons, fmtCO2, instant);
+    runCounter(el.homes, sd.homesMN, fmtHomes, instant);
+    runCounter(el.mwh, sd.generatedMWH, fmtMWH, instant);
+
+    renderSites();
+
+    if (instant || reducedMotion || !hasGsap()) {
+      gsapClear();
+      return;
+    }
+    gsap.fromTo([el.stateName, el.stateType], { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, stagger: 0.06, ease: 'power3.out' });
+    gsap.fromTo(cardEls, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, stagger: 0.045, ease: 'power2.out' });
+  }
+
+  function gsapClear() {
+    if (!hasGsap()) return;
+    gsap.set([el.stateName, el.stateType].concat(cardEls), { clearProps: 'transform,opacity' });
+  }
+
+  /* ------------------------------------------------------------ selection */
+
+  function selectState(id, fromUser) {
+    if (id === selectedId) return;
+    if (fromUser) startAutoAdvance();
+
+    var commit = function () {
+      selectedId = id;
+      focusedId = id;
+      try { window.history.replaceState(null, '', '#' + id); } catch (e) { /* file:// or blocked history */ }
+      paintSelection();
+      moveHighlight(false);
+      runPanelEnter(false);
+    };
+
+    if (reducedMotion || !hasGsap()) { commit(); return; }
+    var tl = gsap.timeline({ onComplete: commit });
+    tl.to([el.stateName, el.stateType], { y: -14, opacity: 0, duration: 0.2, ease: 'power1.in' }, 0);
+    tl.to(cardEls, { y: -10, opacity: 0, duration: 0.18, stagger: 0.03, ease: 'power1.in' }, 0);
+  }
+
+  function setFocused(id) {
+    focusedId = id;
+    ORDER_IDS.forEach(function (other) {
+      paths[other].setAttribute('tabindex', other === id ? '0' : '-1');
+    });
+  }
+
+  function handleMapKeyDown(e, id) {
+    var idx = ORDER_IDS.indexOf(id);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault(); idx = (idx + 1) % ORDER_IDS.length;
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault(); idx = (idx - 1 + ORDER_IDS.length) % ORDER_IDS.length;
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault(); selectState(id, true); return;
+    } else {
+      return;
+    }
+    var newId = ORDER_IDS[idx];
+    setFocused(newId);
+    paths[newId].focus();
+  }
+
+  function startAutoAdvance() {
+    clearInterval(autoTimer);
+    autoTimer = setInterval(function () {
+      var idx = ORDER_IDS.indexOf(selectedId);
+      selectState(ORDER_IDS[(idx + 1) % ORDER_IDS.length]);
+    }, AUTO_ADVANCE_MS);
+  }
+
+  /* -------------------------------------------------------------- measure */
+
+  function moveHighlight(instant) {
+    var pill = pills[selectedId];
+    if (!pill || !el.rail || !el.highlight) return;
+    var railRect = el.rail.getBoundingClientRect();
+    var pillRect = pill.getBoundingClientRect();
+    var x = pillRect.left - railRect.left;
+    var w = pillRect.width;
+
+    if (!hasGsap()) {
+      el.highlight.style.transform = 'translateX(' + x + 'px)';
+      el.highlight.style.width = w + 'px';
+      return;
+    }
+    if (instant || reducedMotion) gsap.set(el.highlight, { x: x, width: w });
+    else gsap.to(el.highlight, { x: x, width: w, duration: 0.42, ease: 'power3.out', overwrite: 'auto' });
+  }
+
+  // Badges are the first thing sacrificed when the rail runs out of room.
+  function checkPillFit() {
+    if (!el.rail) return;
+    el.rail.classList.remove('is-compact');
+    var widths = ORDER_IDS.map(function (id) { return pills[id].getBoundingClientRect().width; });
+    var total = widths.reduce(function (a, w) { return a + w; }, 0) + Math.max(0, widths.length - 1) * 8;
+    if (total > el.rail.clientWidth + 1) el.rail.classList.add('is-compact');
+  }
+
+  function handleResize() {
+    checkPillFit();
+    moveHighlight(true);
+    renderSites();
+  }
+
+  /* --------------------------------------------------------------- lottie */
+
+  function mountLottie(nodeId, file) {
+    var node = document.getElementById(nodeId);
+    if (!window.lottie || !node) return;
+    window.lottie.loadAnimation({
+      container: node, renderer: 'svg', loop: true, autoplay: true,
+      path: 'assets/lottie/' + file
+    });
+  }
+
+  /* ----------------------------------------------------------------- boot */
+
+  function initialSelection() {
+    var hash = window.location.hash ? window.location.hash.replace('#', '') : '';
+    if (ORDER_IDS.indexOf(hash) !== -1) return hash;
+    return ORDER_IDS[0];
+  }
+
+  buildRail();
+  buildMap();
+
+  selectedId = initialSelection();
+  focusedId = selectedId;
+  paintSelection();
+  runPanelEnter(true);
+  checkPillFit();
+  moveHighlight(true);
+  startAutoAdvance();
+
+  // Fonts land after first paint and change pill widths, so re-measure once ready.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { checkPillFit(); moveHighlight(true); renderSites(); });
+  }
+
+  mountLottie('lottieBattery', 'battery.json');
+  mountLottie('lottieClock', 'clock.json');
+  mountLottie('lottieCloud', 'cloud.json');
+  mountLottie('lottieHome', 'home.json');
+  mountLottie('lottieSolar', 'solar-panel.json');
+
+  window.addEventListener('resize', handleResize);
+  window.addEventListener('hashchange', function () {
+    var id = window.location.hash.replace('#', '');
+    if (ORDER_IDS.indexOf(id) !== -1 && id !== selectedId) selectState(id, true);
+  });
+
+  if (motionMQ) {
+    var onMotionChange = function (e) {
+      reducedMotion = e.matches;
+      paintSelection();
+      runPanelEnter(true);
+    };
+    if (motionMQ.addEventListener) motionMQ.addEventListener('change', onMotionChange);
+    else if (motionMQ.addListener) motionMQ.addListener(onMotionChange);
+  }
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { moveHighlight(true); }).observe(el.rail);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) clearInterval(autoTimer);
+    else startAutoAdvance();
+  });
+})();
+</script>
+</body>
+</html>
