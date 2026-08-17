@@ -146,10 +146,22 @@ button{font-family:inherit;}
   fill:rgba(10,30,70,.85);
   stroke:rgba(255,255,255,.45);stroke-width:1;
   vector-effect:non-scaling-stroke;
-  cursor:pointer;transition:fill 0.45s ease;
+  cursor:pointer;
+  transition:fill 0.28s ease, stroke 0.18s ease, stroke-width 0.18s ease;
 }
 .map__state[aria-pressed="true"]{fill:rgba(0,179,159,1);filter:url(#activeGlow);}
+/* Guarded on hover-capable pointers so a touchscreen kiosk never leaves a
+   state stuck in the hover fill after a tap. */
+@media (hover: hover){
+  .map__state:hover{
+    fill:rgba(0,179,159,.45);
+    stroke:var(--blue);stroke-width:2;
+  }
+  /* The selected state keeps its own fill and glow — hover only sharpens its edge. */
+  .map__state[aria-pressed="true"]:hover{fill:rgba(0,179,159,1);stroke:#fff;}
+}
 .map__state:focus{outline:none;stroke:var(--blue);stroke-width:3;}
+.map__state:focus-visible{stroke:var(--blue);stroke-width:3;}
 
 /* ---------- stat cards ---------- */
 .cards{
