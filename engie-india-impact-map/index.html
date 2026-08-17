@@ -26,7 +26,6 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Lato',sans-serif;bac
 button{font-family:inherit;}
 
 @keyframes engineBgDots{0%{background-position:0 0;}100%{background-position:36px 36px;}}
-@keyframes ringPulse{0%{transform:scale(1);opacity:.5;}100%{transform:scale(2.6);opacity:0;}}
 @keyframes pillTimerFill{0%{width:0%;}100%{width:100%;}}
 
 .glass-card{
@@ -92,17 +91,8 @@ button{font-family:inherit;}
 .pill__timer{
   position:absolute;left:0;top:0;bottom:0;border-radius:999px;
   background:rgba(255,255,255,.35);width:0%;
-  animation:pillTimerFill 3000ms linear forwards;
+  animation:pillTimerFill 6000ms linear forwards;
 }
-.pill__badge{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:18px;height:18px;border-radius:50%;
-  background:rgba(255,255,255,.10);color:#FFFFFF;
-  font-size:10px;font-weight:600;margin-right:8px;flex:0 0 auto;
-  transition:color 250ms ease, background 250ms ease;
-}
-.pill[aria-pressed="true"] .pill__badge{background:rgba(0,42,110,.22);color:#002A6E;}
-.rail.is-compact .pill__badge{display:none;}
 .pill__label{
   font-size:clamp(10px,.85vw,12px);font-weight:500;text-transform:uppercase;
   letter-spacing:0.1em;white-space:nowrap;color:rgba(255,255,255,.65);
@@ -160,19 +150,6 @@ button{font-family:inherit;}
 }
 .map__state[aria-pressed="true"]{fill:rgba(0,179,159,1);filter:url(#activeGlow);}
 .map__state:focus{outline:none;stroke:var(--blue);stroke-width:3;}
-.map__marker{
-  fill:rgba(255,255,255,.25);stroke:rgba(255,255,255,.6);stroke-width:0;
-  vector-effect:non-scaling-stroke;
-  transition:r 0.2s ease, fill 0.2s ease;
-}
-.map__marker.is-selected{fill:var(--blue);stroke-width:1.5;}
-.map__ring{
-  fill:none;stroke:var(--blue);stroke-width:2;
-  vector-effect:non-scaling-stroke;
-  transform-box:fill-box;transform-origin:center;
-  animation:ringPulse 2.4s ease-out infinite;
-}
-.map__ring--delayed{animation-delay:0.8s;}
 
 /* ---------- stat cards ---------- */
 .cards{
@@ -227,7 +204,6 @@ button{font-family:inherit;}
 
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}
-  .map__ring{opacity:0;}
 }
 </style>
 </head>
@@ -255,7 +231,7 @@ button{font-family:inherit;}
     </div>
 
     <figure class="mapwrap">
-      <svg id="map" role="img" aria-label="Map of India showing ENGIE renewable energy project locations, numbered" preserveAspectRatio="xMidYMid meet">
+      <svg id="map" role="img" aria-label="Map of India showing the states where ENGIE operates renewable energy projects" preserveAspectRatio="xMidYMid meet">
         <defs>
           <filter id="activeGlow" x="-60%" y="-60%" width="220%" height="220%">
             <feGaussianBlur stdDeviation="8" result="blur"></feGaussianBlur>
@@ -264,7 +240,6 @@ button{font-family:inherit;}
         </defs>
         <path id="mapBase" class="map__base" aria-hidden="true"></path>
         <g id="mapStates"></g>
-        <g id="mapMarkers" aria-hidden="true" style="pointer-events:none;"></g>
       </svg>
     </figure>
 
@@ -354,22 +329,12 @@ button{font-family:inherit;}
       projects:[ {name:"Ujjavala Tejas Solaire Urja Pvt Ltd", mw:19.5, source:"SOLAR"}, {name:"Suprasanna Solaire Energy Pvt Ltd", mw:19.5, source:"SOLAR"}, {name:"Neerjara Solaire Urja Pvt Ltd", mw:9.75, source:"SOLAR"} ] }
   ];
 
-  // Rail / marker ordering and keyboard traversal both run largest-capacity first.
+  // Rail order and keyboard traversal both run largest-capacity first.
   var ORDER_IDS = STATES.slice().sort(function (a, b) { return b.capacityMW - a.capacityMW; }).map(function (s) { return s.id; });
-  var AUTO_ADVANCE_MS = 3000;
-  var MAX_MW = Math.max.apply(null, STATES.map(function (s) { return s.capacityMW; }));
+  var AUTO_ADVANCE_MS = 6000;
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var GEO = window.INDIA_GEO || { viewBox: '0 0 4000 4000', base: { d: '' }, states: {} };
-
-  // Marker radii were authored against a ~480-unit canvas; the shipped geo data
-  // uses a far larger one, so rebase them onto whatever viewBox is loaded.
-  var VIEWBOX_W = parseFloat((GEO.viewBox || '').split(/\s+/)[2]) || 480;
-  var MARKER_SCALE = VIEWBOX_W / 480;
-  function markerRadius(capacityMW) {
-    // Area tracks capacity, so radius scales with its square root.
-    return (5 + Math.sqrt(capacityMW / MAX_MW) * 7) * MARKER_SCALE;
-  }
 
   function fmtHomes(v) { return v.toFixed(2) + ' MN'; }
   function fmtPop(v) { return v.toFixed(2) + '%'; }
@@ -389,7 +354,6 @@ button{font-family:inherit;}
     highlight: document.getElementById('railHighlight'),
     mapBase: document.getElementById('mapBase'),
     mapStates: document.getElementById('mapStates'),
-    mapMarkers: document.getElementById('mapMarkers'),
     svg: document.getElementById('map'),
     stateName: document.getElementById('stateName'),
     stateType: document.getElementById('stateType'),
@@ -407,7 +371,6 @@ button{font-family:inherit;}
 
   var pills = {};      // id -> button
   var paths = {};      // id -> <path>
-  var markers = {};    // id -> { circle, rings: <g> }
   var cardEls = [].slice.call(el.cards.querySelectorAll('.glass-card'));
 
   var selectedId = null;
@@ -421,7 +384,7 @@ button{font-family:inherit;}
   /* ---------------------------------------------------------------- build */
 
   function buildRail() {
-    ORDER_IDS.forEach(function (id, i) {
+    ORDER_IDS.forEach(function (id) {
       var sd = getStateData(id);
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -432,16 +395,11 @@ button{font-family:inherit;}
       timer.className = 'pill__timer';
       timer.hidden = true;
 
-      var badge = document.createElement('span');
-      badge.className = 'pill__badge';
-      badge.textContent = String(i + 1);
-
       var label = document.createElement('span');
       label.className = 'pill__label';
       label.textContent = sd.name;
 
       btn.appendChild(timer);
-      btn.appendChild(badge);
       btn.appendChild(label);
       btn.addEventListener('click', function () { selectState(id, true); });
 
@@ -455,10 +413,9 @@ button{font-family:inherit;}
     el.mapBase.setAttribute('d', (GEO.base && GEO.base.d) || '');
 
     ORDER_IDS.forEach(function (id, i) {
-      var geo = GEO.states[id] || { d: '', cx: 0, cy: 0 };
+      var geo = GEO.states[id] || { d: '' };
       var sd = getStateData(id);
       var number = i + 1;
-      var r = markerRadius(sd.capacityMW);
 
       var path = document.createElementNS(SVG_NS, 'path');
       path.setAttribute('d', geo.d);
@@ -472,29 +429,6 @@ button{font-family:inherit;}
       path.addEventListener('focus', function () { setFocused(id); });
       el.mapStates.appendChild(path);
       paths[id] = path;
-
-      var group = document.createElementNS(SVG_NS, 'g');
-      var rings = document.createElementNS(SVG_NS, 'g');
-      [0, 1].forEach(function (n) {
-        var ring = document.createElementNS(SVG_NS, 'circle');
-        ring.setAttribute('cx', geo.cx);
-        ring.setAttribute('cy', geo.cy);
-        ring.setAttribute('r', r);
-        ring.setAttribute('class', 'map__ring' + (n === 1 ? ' map__ring--delayed' : ''));
-        rings.appendChild(ring);
-      });
-      rings.style.display = 'none';
-
-      var dot = document.createElementNS(SVG_NS, 'circle');
-      dot.setAttribute('cx', geo.cx);
-      dot.setAttribute('cy', geo.cy);
-      dot.setAttribute('r', r);
-      dot.setAttribute('class', 'map__marker');
-
-      group.appendChild(rings);
-      group.appendChild(dot);
-      el.mapMarkers.appendChild(group);
-      markers[id] = { dot: dot, rings: rings };
     });
   }
 
@@ -506,8 +440,6 @@ button{font-family:inherit;}
       pills[id].setAttribute('aria-pressed', String(isSelected));
       paths[id].setAttribute('aria-pressed', String(isSelected));
       paths[id].setAttribute('tabindex', focusedId === id ? '0' : '-1');
-      markers[id].dot.classList.toggle('is-selected', isSelected);
-      markers[id].rings.style.display = isSelected && !reducedMotion ? '' : 'none';
     });
     restartPillTimer();
   }
@@ -694,7 +626,7 @@ button{font-family:inherit;}
     else gsap.to(el.highlight, { x: x, width: w, duration: 0.42, ease: 'power3.out', overwrite: 'auto' });
   }
 
-  // Badges are the first thing sacrificed when the rail runs out of room.
+  // Pills tighten their padding when the rail runs out of room.
   function checkPillFit() {
     if (!el.rail) return;
     el.rail.classList.remove('is-compact');
