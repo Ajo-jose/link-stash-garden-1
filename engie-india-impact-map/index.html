@@ -173,7 +173,15 @@ button{font-family:inherit;}
 .stat{display:flex;align-items:center;gap:10px;}
 .stat--hero{gap:14px;}
 .stat__icon{width:clamp(28px,2.8vw,40px);height:clamp(28px,2.8vw,40px);flex:0 0 auto;}
-.stat__icon--hero{width:clamp(40px,4.2vw,60px);height:clamp(40px,4.2vw,60px);}
+/* The battery glyph is drawn in the middle 180 units of its 430-unit canvas, so a
+   square box left ~29% dead space and pushed it out of line with the card's content
+   edge. The box is cropped to the glyph's own width (and the SVG re-cropped to match
+   in mountLottie), which lands its left edge on the padding without rescaling it. */
+.stat__icon--hero{
+  --hero-icon-h:clamp(40px,4.2vw,60px);
+  height:var(--hero-icon-h);
+  width:calc(var(--hero-icon-h) * 180 / 430);
+}
 .stat__label{
   font-size:clamp(9px,.75vw,11px);font-weight:700;text-transform:uppercase;
   letter-spacing:0.14em;color:rgba(255,255,255,.64);margin-top:4px;
@@ -655,13 +663,22 @@ button{font-family:inherit;}
 
   /* --------------------------------------------------------------- lottie */
 
-  function mountLottie(nodeId, file) {
+  // `crop` re-frames the generated SVG onto the artwork's drawn bounds, for icons
+  // whose glyph does not fill its canvas. Lottie writes its own viewBox as it
+  // builds the SVG, so the override has to wait for DOMLoaded.
+  function mountLottie(nodeId, file, crop) {
     var node = document.getElementById(nodeId);
     if (!window.lottie || !node) return;
-    window.lottie.loadAnimation({
+    var anim = window.lottie.loadAnimation({
       container: node, renderer: 'svg', loop: true, autoplay: true,
       path: 'assets/lottie/' + file
     });
+    if (crop) {
+      anim.addEventListener('DOMLoaded', function () {
+        var svg = node.querySelector('svg');
+        if (svg) svg.setAttribute('viewBox', crop);
+      });
+    }
   }
 
   /* ----------------------------------------------------------------- boot */
@@ -688,7 +705,7 @@ button{font-family:inherit;}
     document.fonts.ready.then(function () { checkPillFit(); moveHighlight(true); renderSites(); });
   }
 
-  mountLottie('lottieBattery', 'battery.json');
+  mountLottie('lottieBattery', 'battery.json', '125 0 180 430');
   mountLottie('lottieClock', 'clock.json');
   mountLottie('lottieCloud', 'cloud.json');
   mountLottie('lottieHome', 'home.json');
