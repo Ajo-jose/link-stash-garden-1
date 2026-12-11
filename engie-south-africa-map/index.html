@@ -209,8 +209,10 @@ button{font-family:inherit;}
 /* ---------- footnote ---------- */
 .footnote{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
 .footnote__note{
-  margin:0;font-size:clamp(9px,.68vw,11px);line-height:1.5;color:rgba(255,255,255,.56);max-width:60ch;
+  margin:0;font-size:clamp(9px,.68vw,11px);line-height:1.5;color:rgba(255,255,255,.56);
+  flex:1 1 auto;min-width:0;
 }
+.legend{flex:0 0 auto;}
 .footnote__note b{color:rgba(255,255,255,.8);font-weight:700;}
 .legend{display:flex;align-items:center;gap:clamp(8px,1vw,15px);flex-wrap:wrap;}
 .legend__item{display:flex;align-items:center;gap:6px;font-size:clamp(9px,.66vw,11px);color:rgba(255,255,255,.62);}
@@ -310,8 +312,7 @@ button{font-family:inherit;}
 
   <footer class="footnote">
     <p class="footnote__note">
-      ENGIE is proud to be supporting South Africa&rsquo;s energy transition &mdash; combining utility-scale
-      renewables with the flexible generation that keeps the grid stable.
+      ENGIE is proud to be supporting South Africa&rsquo;s energy transition &mdash; combining utility-scale renewables with the flexible generation that keeps the grid stable.<br>
       <b>Corona (240&nbsp;MW) is in development</b> and counts towards the total portfolio, not capacity in operation.
     </p>
     <div class="legend" id="legend"></div>
