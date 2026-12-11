@@ -76,9 +76,7 @@ button{font-family:inherit;}
   fill:rgba(10,30,70,.85);
   stroke:rgba(255,255,255,.45);stroke-width:1;
   vector-effect:non-scaling-stroke;
-  transition:fill .3s ease;
 }
-.map__prov.is-lit{fill:rgba(0,179,159,.22);}
 
 .marker{cursor:pointer;transition:opacity .3s ease;}
 .marker__hit{fill:transparent;}
@@ -581,9 +579,6 @@ button{font-family:inherit;}
     // map
     PROJECTS.forEach(function (q) {
       markerEls[q.id].classList.toggle('is-sel', q.id === p.id);
-    });
-    Array.prototype.forEach.call(el.provs.children, function (node) {
-      node.classList.toggle('is-lit', node.getAttribute('data-prov') === p.prov);
     });
 
     // tile: illustration first, swapped for a photo if one is present
