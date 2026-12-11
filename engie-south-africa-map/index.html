@@ -88,7 +88,6 @@ button{font-family:inherit;}
   transition:transform .26s ease, stroke-width .2s ease;
   transform-box:fill-box;transform-origin:center;
 }
-.marker__dot--approx{stroke-dasharray:3 2.4;stroke-width:1.6;fill-opacity:.68;}
 /* Every site pulses — the dots are the whole data layer on this map, so none
    of them is ever dimmed. The selected one simply pulses harder and faster. */
 .marker__ring{
@@ -184,9 +183,6 @@ button{font-family:inherit;}
   margin:0;font-size:clamp(10.5px,.88vw,15px);line-height:1.5;color:rgba(255,255,255,.84);
   flex:0 0 auto;
 }
-.pcard__note{
-  margin:0;font-size:clamp(9px,.68vw,11px);line-height:1.45;color:rgba(255,255,255,.52);
-}
 
 /* stats */
 .pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1vw,16px);flex:0 0 auto;}
@@ -223,7 +219,6 @@ button{font-family:inherit;}
 .legend{display:flex;align-items:center;gap:clamp(8px,1vw,15px);flex-wrap:wrap;}
 .legend__item{display:flex;align-items:center;gap:6px;font-size:clamp(9px,.66vw,11px);color:rgba(255,255,255,.62);}
 .legend__dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex:0 0 auto;}
-.legend__dot--approx{background:rgba(255,255,255,.2);border:1px dashed rgba(255,255,255,.75);}
 
 @media (max-width:900px){
   html,body{overflow:auto;}
@@ -295,7 +290,6 @@ button{font-family:inherit;}
           <p class="pcard__meta" id="pMeta"></p>
           <div class="pcard__rule" aria-hidden="true"></div>
           <p class="pcard__desc" id="pDesc"></p>
-          <p class="pcard__note" id="pNote"></p>
           <div class="pstats">
             <div class="pstat">
               <div class="pstat__value"><span id="sCap">0</span><small>MW</small></div>
@@ -365,22 +359,23 @@ button{font-family:inherit;}
   };
 
   // mw: nameplate as published on the ENGIE South Africa portfolio sheet.
-  // approx:true => the SITE COORDINATES are indicative, not the capacity.
+  // x/y: the pin position on that sheet's map, converted onto this outline
+  // (same silhouette, so a straight linear map; every pin lands on land).
   var PROJECTS = [
-    { id:'avon',        name:'Avon Peaking Power',        mw:670, tech:'flex',   lat:-29.47, lon:31.15, prov:'KwaZulu-Natal' },
-    { id:'dedisa',      name:'Dedisa',                    mw:335, tech:'flex',   lat:-33.78, lon:25.68, prov:'Eastern Cape' },
-    { id:'corona',      name:'Corona',                    mw:240, tech:'pv',     lat:-29.10, lon:21.90, prov:'Northern Cape', approx:true, dev:true },
-    { id:'oya',         name:'Oya Hybrid Power',          mw:128, tech:'hybrid', lat:-33.05, lon:20.52, prov:'Northern Cape' },
-    { id:'goldenvalley',name:'Golden Valley Wind Farm',   mw:120, tech:'wind',   lat:-32.62, lon:25.92, prov:'Eastern Cape' },
-    { id:'xina',        name:'Xina Solar One',            mw:100, tech:'csp',    lat:-28.95, lon:19.60, prov:'Northern Cape' },
-    { id:'kathu',       name:'Kathu Solar',               mw:100, tech:'csp',    lat:-27.63, lon:23.05, prov:'Northern Cape' },
-    { id:'aurora',      name:'Aurora',                    mw:95,  tech:'wind',   lat:-32.71, lon:18.48, prov:'Western Cape' },
-    { id:'konkoonsies', name:'Konkoonsies II Solar Farm', mw:75,  tech:'pv',     lat:-29.17, lon:19.42, prov:'Northern Cape' },
-    { id:'mbp',         name:'MBP Solar',                 mw:75,  tech:'pv',     lat:-28.60, lon:21.40, prov:'Northern Cape', approx:true },
-    { id:'graspan',     name:'Graspan',                   mw:75,  tech:'pv',     lat:-30.60, lon:24.00, prov:'Northern Cape', approx:true },
-    { id:'grootspruit', name:'Grootspruit',               mw:75,  tech:'pv',     lat:-28.20, lon:28.35, prov:'Free State',    approx:true },
-    { id:'aggeneys',    name:'Aggeneys Solar Farm',       mw:46,  tech:'pv',     lat:-29.20, lon:18.83, prov:'Northern Cape' },
-    { id:'excelsior',   name:'Excelsior Wind Farm',       mw:32,  tech:'wind',   lat:-34.12, lon:20.58, prov:'Western Cape' }
+    { id:'avon', name:'Avon Peaking Power', mw:670, tech:'flex', x:584.9, y:323.5, prov:'KwaZulu-Natal' },
+    { id:'dedisa', name:'Dedisa', mw:335, tech:'flex', x:438.7, y:438.0, prov:'Eastern Cape' },
+    { id:'corona', name:'Corona', mw:240, tech:'pv', x:500.3, y:235.0, prov:'Free State', dev:true },
+    { id:'oya', name:'Oya Hybrid Power', mw:128, tech:'hybrid', x:374.2, y:358.6, prov:'Northern Cape' },
+    { id:'goldenvalley', name:'Golden Valley Wind Farm', mw:120, tech:'wind', x:483.7, y:397.2, prov:'Eastern Cape' },
+    { id:'xina', name:'Xina Solar One', mw:100, tech:'csp', x:293.8, y:251.5, prov:'Northern Cape' },
+    { id:'kathu', name:'Kathu Solar', mw:100, tech:'csp', x:336.9, y:260.9, prov:'Northern Cape' },
+    { id:'aurora', name:'Aurora', mw:95, tech:'wind', x:230.9, y:408.1, prov:'Western Cape' },
+    { id:'konkoonsies', name:'Konkoonsies II Solar Farm', mw:75, tech:'pv', x:276.7, y:269.9, prov:'Northern Cape' },
+    { id:'mbp', name:'MBP Solar', mw:75, tech:'pv', x:355.0, y:305.7, prov:'Northern Cape' },
+    { id:'graspan', name:'Graspan', mw:75, tech:'pv', x:457.7, y:254.1, prov:'Free State' },
+    { id:'grootspruit', name:'Grootspruit', mw:75, tech:'pv', x:500.2, y:208.1, prov:'Free State' },
+    { id:'aggeneys', name:'Aggeneys Solar Farm', mw:46, tech:'pv', x:253.3, y:280.1, prov:'Northern Cape' },
+    { id:'excelsior', name:'Excelsior Wind Farm', mw:32, tech:'wind', x:318.0, y:416.8, prov:'Western Cape' }
   ];
 
   var CONSTRUCTION = [
@@ -486,7 +481,6 @@ button{font-family:inherit;}
     pName: document.getElementById('pName'),
     pMeta: document.getElementById('pMeta'),
     pDesc: document.getElementById('pDesc'),
-    pNote: document.getElementById('pNote'),
     sCap: document.getElementById('sCap'),
     sShare: document.getElementById('sShare'),
     sRank: document.getElementById('sRank'),
@@ -520,8 +514,6 @@ button{font-family:inherit;}
 
   var markerEls = {};
   PROJECTS.forEach(function (p, i) {
-    var pt = window.ZA_PROJECT(p.lat, p.lon);
-    p.x = pt.x; p.y = pt.y;
     var r = radius(p.mw);
 
     var g = document.createElementNS(NS, 'g');
@@ -529,8 +521,7 @@ button{font-family:inherit;}
     g.setAttribute('tabindex', '0');
     g.setAttribute('role', 'button');
     g.setAttribute('aria-label', p.name + ', ' + p.mw + ' megawatts, ' + TECH[p.tech].name +
-                   ', ' + p.prov + (p.dev ? ', in development' : '') +
-                   (p.approx ? ', location indicative' : ''));
+                   ', ' + p.prov + (p.dev ? ', in development' : ''));
     g.style.color = TECH[p.tech].color;
 
     var ring = document.createElementNS(NS, 'circle');
@@ -540,7 +531,7 @@ button{font-family:inherit;}
     ring.style.animationDelay = (i * 0.19).toFixed(2) + 's';  // so they don't beat in unison
 
     var dot = document.createElementNS(NS, 'circle');
-    dot.setAttribute('class', 'marker__dot' + (p.approx ? ' marker__dot--approx' : ''));
+    dot.setAttribute('class', 'marker__dot');
     dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y); dot.setAttribute('r', r);
     dot.setAttribute('fill', 'currentColor');
 
@@ -580,11 +571,6 @@ button{font-family:inherit;}
                   '<span style="color:rgba(255,255,255,.62)">' + TECH[k].name + '</span>';
     el.legend.appendChild(s);
   });
-  var approxKey = document.createElement('span');
-  approxKey.className = 'legend__item';
-  approxKey.innerHTML = '<span class="legend__dot legend__dot--approx" aria-hidden="true"></span>' +
-                        '<span>Location indicative</span>';
-  el.legend.appendChild(approxKey);
 
   /* ---------- select one project ---------- */
   function select(i, userDriven) {
@@ -610,9 +596,6 @@ button{font-family:inherit;}
     el.pName.textContent = p.name;
     el.pMeta.innerHTML = '<b style="color:' + tech.color + '">' + tech.name + '</b> &middot; ' + p.prov;
     el.pDesc.innerHTML = tech.blurb;
-    el.pNote.innerHTML = p.approx
-      ? '&#9671; Site location on the map is indicative and awaiting confirmation.'
-      : '';
 
     // stats
     var rank = PROJECTS.slice().sort(function (a, b) { return b.mw - a.mw; })
@@ -694,7 +677,7 @@ button{font-family:inherit;}
     el.label.style.left = (offX + (p.x - VB[0]) * scale) + 'px';
     el.label.style.top = (offY + (p.y - VB[1]) * scale) + 'px';
     el.label.innerHTML = '<b>' + p.name + '</b><span>' + p.mw + ' MW &middot; ' + TECH[p.tech].name +
-                         (p.approx ? ' &middot; location indicative' : '') + '</span>';
+                         '</span>';
     el.label.classList.add('is-on');
   }
   function hideLabel() { el.label.classList.remove('is-on'); }
