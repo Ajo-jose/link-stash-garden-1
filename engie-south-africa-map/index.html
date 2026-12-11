@@ -641,9 +641,13 @@ button{font-family:inherit;}
        flex: 'assets/tiles/flex.jpg',
        hybrid: 'assets/tiles/hybrid.jpg'  */
   var PHOTOS = {
-    // Placeholders until the real per-technology photography lands here.
-    pv:   'assets/tiles/pv.jpg',
-    wind: 'assets/tiles/wind.jpg'
+    // One placeholder photo on every card until the real per-technology
+    // photography lands. Point a key at its own file to replace it.
+    csp:    'assets/tiles/placeholder.jpg',
+    pv:     'assets/tiles/placeholder.jpg',
+    wind:   'assets/tiles/placeholder.jpg',
+    flex:   'assets/tiles/placeholder.jpg',
+    hybrid: 'assets/tiles/placeholder.jpg'
   };
 
   function showPhoto(tech) {

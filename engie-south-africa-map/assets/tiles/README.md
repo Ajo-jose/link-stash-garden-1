@@ -1,6 +1,7 @@
 # Tile photography
 
-Drop a photo here named after the technology and the project card picks it up
+Per-technology photos are listed in the PHOTOS map in index.html. Every card currently
+uses placeholder.jpg; to replace one, add a file here and point that technology at it:
 automatically — no code change, no rebuild:
 
     csp.jpg      Solar CSP      (Xina Solar One, Kathu Solar)
