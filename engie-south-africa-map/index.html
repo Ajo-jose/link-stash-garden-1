@@ -20,7 +20,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Lato',sans-serif;bac
 button{font-family:inherit;}
 
 @keyframes engineBgDots{0%{background-position:0 0;}100%{background-position:36px 36px;}}
-@keyframes markerPulse{0%{transform:scale(.6);opacity:.65;}100%{transform:scale(1.9);opacity:0;}}
+@keyframes markerPulse{0%{transform:scale(.6);opacity:.7;}100%{transform:scale(2.1);opacity:0;}}
+@keyframes markerPulseSoft{0%{transform:scale(.7);opacity:.42;}100%{transform:scale(1.7);opacity:0;}}
 @keyframes navTimerFill{0%{width:0%;}100%{width:100%;}}
 
 /* ---------- shell ---------- */
@@ -89,13 +90,15 @@ button{font-family:inherit;}
   transform-box:fill-box;transform-origin:center;
 }
 .marker__dot--approx{stroke-dasharray:3 2.4;stroke-width:1.6;fill-opacity:.68;}
+/* Every site pulses — the dots are the whole data layer on this map, so none
+   of them is ever dimmed. The selected one simply pulses harder and faster. */
 .marker__ring{
   fill:none;stroke-width:1.4;vector-effect:non-scaling-stroke;
   transform-box:fill-box;transform-origin:center;opacity:0;
+  animation:markerPulseSoft 2.9s ease-out infinite;
 }
-.marker.is-sel .marker__ring{animation:markerPulse 1.6s ease-out infinite;}
+.marker.is-sel .marker__ring{animation:markerPulse 1.7s ease-out infinite;stroke-width:2;}
 .marker.is-sel .marker__dot{transform:scale(1.5);stroke-width:2.2;stroke:#fff;}
-.marker.is-rest{opacity:.52;}
 .marker:focus{outline:none;}
 .marker:focus-visible .marker__dot{stroke:#fff;stroke-width:2.6;}
 @media (hover:hover){.marker:hover{opacity:1;}.marker:hover .marker__dot{transform:scale(1.4);stroke-width:2;}}
@@ -132,7 +135,20 @@ button{font-family:inherit;}
   min-height:clamp(110px,15vh,210px);overflow:hidden;
   background:linear-gradient(135deg, rgba(0,26,72,.2), rgba(0,26,72,.86));
 }
-.tile__art{position:absolute;inset:0;width:100%;height:100%;}
+/* Photo layer. Drop a file at assets/tiles/<tech>.jpg and it takes over the
+   tile automatically; with no file the illustration below stays. */
+.tile__photo{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;
+  opacity:0;transition:opacity .45s ease;
+}
+.tile__tint{position:absolute;inset:0;background:var(--navy);mix-blend-mode:color;opacity:0;transition:opacity .45s ease;}
+.tile.has-photo .tile__photo{opacity:1;}
+.tile.has-photo .tile__tint{opacity:.34;}
+.tile.has-photo .tile__art{opacity:0;}
+.tile.has-photo .tile__wash{
+  background:linear-gradient(180deg, rgba(0,26,72,.14) 0%, rgba(0,26,72,.5) 52%, rgba(0,26,72,.9) 100%);
+}
+.tile__art{position:absolute;inset:0;width:100%;height:100%;transition:opacity .45s ease;}
 /* Coloured halo behind the scene, in the technology's own colour. */
 .tile__art::before{
   content:'';position:absolute;inset:0;
@@ -252,7 +268,8 @@ button{font-family:inherit;}
 }
 @media (prefers-reduced-motion:reduce){
   .stage__dots{animation:none;}
-  .marker.is-sel .marker__ring{animation:none;opacity:.5;}
+  .marker__ring{animation:none;opacity:.42;}
+  .marker.is-sel .marker__ring{animation:none;opacity:.6;}
   .tick__timer{animation:none;width:100%;}
   *{transition-duration:.001ms !important;}
 }
@@ -296,7 +313,9 @@ button{font-family:inherit;}
 
     <div class="panel">
       <section class="glass-card pcard" id="pcard" aria-live="polite">
-        <div class="tile">
+        <div class="tile" id="tile">
+          <img class="tile__photo" id="tilePhoto" alt="" aria-hidden="true">
+          <div class="tile__tint" aria-hidden="true"></div>
           <div class="tile__art" id="tileArt" aria-hidden="true"></div>
           <div class="tile__wash" aria-hidden="true"></div>
           <div class="tile__chips">
@@ -498,6 +517,8 @@ button{font-family:inherit;}
     provs: document.getElementById('mapProvs'),
     markers: document.getElementById('mapMarkers'),
     label: document.getElementById('mapLabel'),
+    tile: document.getElementById('tile'),
+    tilePhoto: document.getElementById('tilePhoto'),
     tileArt: document.getElementById('tileArt'),
     chipTech: document.getElementById('chipTech'),
     chipTechName: document.getElementById('chipTechName'),
@@ -561,6 +582,7 @@ button{font-family:inherit;}
     ring.setAttribute('class', 'marker__ring');
     ring.setAttribute('cx', p.x); ring.setAttribute('cy', p.y); ring.setAttribute('r', r);
     ring.setAttribute('stroke', 'currentColor');
+    ring.style.animationDelay = (i * 0.19).toFixed(2) + 's';  // so they don't beat in unison
 
     var dot = document.createElementNS(NS, 'circle');
     dot.setAttribute('class', 'marker__dot' + (p.approx ? ' marker__dot--approx' : ''));
@@ -629,15 +651,15 @@ button{font-family:inherit;}
     // map
     PROJECTS.forEach(function (q) {
       markerEls[q.id].classList.toggle('is-sel', q.id === p.id);
-      markerEls[q.id].classList.toggle('is-rest', q.id !== p.id);
     });
     Array.prototype.forEach.call(el.provs.children, function (node) {
       node.classList.toggle('is-lit', node.getAttribute('data-prov') === p.prov);
     });
 
-    // tile + copy
+    // tile: illustration first, swapped for a photo if one is present
     el.tileArt.innerHTML = ART[p.tech];
     el.tileArt.style.color = tech.color;
+    showPhoto(p.tech);
     el.chipTech.style.color = tech.color;
     el.chipTechName.textContent = tech.name;
     el.chipStatus.textContent = p.dev ? 'In development' : 'In operation';
@@ -670,6 +692,43 @@ button{font-family:inherit;}
 
     restartTimer();
     if (userDriven) hideLabel();
+  }
+
+  /* Tile photography. Add the file to assets/tiles/ and list it here — the
+     card then shows the photo instead of its illustration. Anything not
+     listed keeps the illustration, so the page is complete either way.
+       csp: 'assets/tiles/csp.jpg',
+       pv:  'assets/tiles/pv.jpg',
+       wind: 'assets/tiles/wind.jpg',
+       flex: 'assets/tiles/flex.jpg',
+       hybrid: 'assets/tiles/hybrid.jpg'  */
+  var PHOTOS = {
+    // Placeholder: the project's own solar-field photo, standing in until the
+    // real per-technology photography lands in assets/tiles/.
+    pv: 'assets/tiles/pv.jpg'
+  };
+
+  function showPhoto(tech) {
+    var url = PHOTOS[tech];
+    // The illustration is hidden with display, not opacity: the entrance tween
+    // writes an inline opacity that a stylesheet rule would lose to.
+    if (!url) {
+      el.tile.classList.remove('has-photo');
+      el.tileArt.style.display = '';
+      return;
+    }
+    var reveal = function () {
+      if (PROJECTS[index].tech !== tech) return;
+      el.tilePhoto.src = url;
+      el.tileArt.style.display = 'none';
+      el.tile.classList.add('has-photo');
+    };
+    if (el.tilePhoto.getAttribute('src') === url) { reveal(); return; }
+    el.tile.classList.remove('has-photo');
+    el.tileArt.style.display = '';
+    var probe = new Image();
+    probe.onload = reveal;
+    probe.src = url;
   }
 
   function setValue(node, target, fmt) {
@@ -749,10 +808,8 @@ button{font-family:inherit;}
     countTo(n, Number(n.getAttribute('data-mw')), asInt);
   });
 
-  if (!REDUCED && hasGsap) {
-    window.gsap.from('.marker', { opacity: 0, duration: .5, stagger: .04, ease: 'power2.out', delay: .2 });
-  }
-
+  /* No entrance tween on the markers: gsap.from writes an inline opacity that
+     outranks the stylesheet, and a stalled one leaves the dots invisible. */
   select(0);
 })();
 </script>
