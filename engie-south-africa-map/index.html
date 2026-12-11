@@ -21,6 +21,7 @@ button{font-family:inherit;}
 
 @keyframes engineBgDots{0%{background-position:0 0;}100%{background-position:36px 36px;}}
 @keyframes markerPulse{0%{transform:scale(.6);opacity:.65;}100%{transform:scale(1.9);opacity:0;}}
+@keyframes navTimerFill{0%{width:0%;}100%{width:100%;}}
 
 /* ---------- shell ---------- */
 .stage{
@@ -60,10 +61,10 @@ button{font-family:inherit;}
   letter-spacing:0.14em;color:rgba(255,255,255,.66);
 }
 
-/* ---------- board: MAP LEFT / DATA RIGHT ---------- */
+/* ---------- board: MAP LEFT / ONE PROJECT RIGHT ---------- */
 .board{
   display:grid;
-  grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);
+  grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);
   gap:clamp(16px,2.2vw,36px);
   align-items:stretch;min-height:0;
 }
@@ -75,30 +76,29 @@ button{font-family:inherit;}
   fill:rgba(10,30,70,.85);
   stroke:rgba(255,255,255,.45);stroke-width:1;
   vector-effect:non-scaling-stroke;
-  transition:fill .28s ease;
+  transition:fill .3s ease;
 }
 .map__prov.is-lit{fill:rgba(0,179,159,.22);}
 
-.marker{cursor:pointer;}
+.marker{cursor:pointer;transition:opacity .3s ease;}
 .marker__hit{fill:transparent;}
 .marker__dot{
   stroke:rgba(255,255,255,.9);stroke-width:1.1;
   vector-effect:non-scaling-stroke;
-  transition:transform .22s ease, stroke-width .18s ease;
+  transition:transform .26s ease, stroke-width .2s ease;
   transform-box:fill-box;transform-origin:center;
 }
 .marker__dot--approx{stroke-dasharray:3 2.4;stroke-width:1.6;fill-opacity:.68;}
 .marker__ring{
   fill:none;stroke-width:1.4;vector-effect:non-scaling-stroke;
-  transform-box:fill-box;transform-origin:center;
-  opacity:0;
+  transform-box:fill-box;transform-origin:center;opacity:0;
 }
-.marker.is-on .marker__ring{animation:markerPulse 1.5s ease-out infinite;}
-.marker.is-on .marker__dot{transform:scale(1.42);stroke-width:2;}
-.marker.is-dim{opacity:.18;}
+.marker.is-sel .marker__ring{animation:markerPulse 1.6s ease-out infinite;}
+.marker.is-sel .marker__dot{transform:scale(1.5);stroke-width:2.2;stroke:#fff;}
+.marker.is-rest{opacity:.52;}
 .marker:focus{outline:none;}
 .marker:focus-visible .marker__dot{stroke:#fff;stroke-width:2.6;}
-@media (hover:hover){.marker:hover .marker__dot{transform:scale(1.42);stroke-width:2;}}
+@media (hover:hover){.marker:hover{opacity:1;}.marker:hover .marker__dot{transform:scale(1.4);stroke-width:2;}}
 
 .maplabel{
   position:absolute;pointer-events:none;z-index:3;
@@ -114,107 +114,146 @@ button{font-family:inherit;}
 .maplabel b{display:block;font-size:1.08em;}
 .maplabel span{color:rgba(255,255,255,.72);}
 
-/* ---------- data panel ---------- */
-.panel{display:flex;flex-direction:column;gap:clamp(8px,1.3vh,14px);min-height:0;min-width:0;}
+/* ---------- right: single project ---------- */
+.panel{display:flex;flex-direction:column;gap:clamp(8px,1.2vh,14px);min-height:0;min-width:0;}
 .glass-card{
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   background:rgba(0,42,110,.42);
   border:1px solid rgba(255,255,255,.18);
   border-radius:4px;min-height:0;
-  padding:clamp(10px,1.5vh,16px) clamp(12px,1.2vw,18px);
 }
-.card__heading{
-  font-size:clamp(9px,0.74vw,11px);font-weight:700;text-transform:uppercase;
-  letter-spacing:0.14em;color:var(--blue);margin:0 0 clamp(6px,1vh,10px);
+.pcard{flex:1 1 auto;display:flex;flex-direction:column;overflow:hidden;}
+
+/* image tile */
+/* The tile takes whatever height the copy below does not, so the card never
+   leaves a dead gap between the description and the stats. */
+.tile{
+  position:relative;flex:1 1 auto;width:100%;
+  min-height:clamp(110px,15vh,210px);overflow:hidden;
+  background:linear-gradient(135deg, rgba(0,26,72,.2), rgba(0,26,72,.86));
+}
+.tile__art{position:absolute;inset:0;width:100%;height:100%;}
+/* Coloured halo behind the scene, in the technology's own colour. */
+.tile__art::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(58% 68% at 60% 76%, currentColor, transparent 72%);
+  opacity:.16;
+}
+.tile__art svg{position:relative;width:100%;height:100%;display:block;}
+.tile__wash{position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,26,72,0) 52%, rgba(0,26,72,.5) 100%);}
+.tile__chips{position:absolute;left:clamp(10px,1vw,16px);top:clamp(9px,1vh,14px);display:flex;gap:6px;flex-wrap:wrap;}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:clamp(8px,.62vw,10px);font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  padding:4px 8px;border-radius:2px;
+  background:rgba(0,26,72,.72);border:1px solid currentColor;
+}
+.chip--status{color:rgba(255,255,255,.82);border-color:rgba(255,255,255,.34);}
+.chip__dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+/* body */
+.pbody{
+  flex:0 0 auto;min-height:0;display:flex;flex-direction:column;
+  padding:clamp(11px,1.6vh,18px) clamp(13px,1.3vw,20px) clamp(12px,1.6vh,18px);
+  gap:clamp(6px,.9vh,11px);
+}
+.pcard__eyebrow{
+  margin:0;font-size:clamp(9px,.72vw,11px);font-weight:700;text-transform:uppercase;
+  letter-spacing:.15em;color:var(--blue);
+}
+.pcard__name{margin:0;font-size:clamp(18px,1.95vw,33px);font-weight:700;line-height:1.08;letter-spacing:-.015em;}
+.pcard__meta{margin:0;font-size:clamp(10px,.84vw,14px);color:rgba(255,255,255,.72);}
+.pcard__meta b{color:currentColor;font-weight:700;}
+.pcard__rule{height:2px;width:46px;background:var(--green);border-radius:2px;flex:0 0 auto;}
+.pcard__desc{
+  margin:0;font-size:clamp(10.5px,.88vw,15px);line-height:1.5;color:rgba(255,255,255,.84);
+  flex:0 0 auto;
+}
+.pcard__note{
+  margin:0;font-size:clamp(9px,.68vw,11px);line-height:1.45;color:rgba(255,255,255,.52);
 }
 
-/* technology mix */
-.mix{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,.6vw,10px);}
-.mix__item{
-  appearance:none;border:1px solid rgba(255,255,255,.16);
-  background:rgba(255,255,255,.045);color:#fff;
-  border-radius:3px;padding:clamp(6px,.9vh,10px) 6px;
-  text-align:left;cursor:pointer;min-width:0;
-  transition:background .2s ease, border-color .2s ease, transform .2s ease;
-}
-.mix__item:hover{background:rgba(255,255,255,.1);}
-.mix__item.is-active{background:rgba(255,255,255,.14);border-color:currentColor;}
-.mix__item:focus-visible{outline:2px solid var(--blue);outline-offset:1px;}
-.mix__swatch{display:block;width:100%;height:3px;border-radius:2px;background:currentColor;margin-bottom:6px;}
-.mix__mw{display:block;font-size:clamp(13px,1.3vw,21px);font-weight:700;line-height:1;letter-spacing:-.01em;color:#fff;}
-.mix__mw small{font-size:.52em;margin-left:3px;color:rgba(255,255,255,.66);}
-.mix__name{
-  display:block;margin-top:5px;font-size:clamp(8px,.63vw,10px);font-weight:700;line-height:1.22;
-  text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.78);
+/* stats */
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1vw,16px);flex:0 0 auto;}
+.pstat{min-width:0;border-top:1px solid rgba(255,255,255,.16);padding-top:clamp(6px,.9vh,10px);}
+.pstat__value{font-size:clamp(15px,1.5vw,26px);font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.pstat__value small{font-size:.5em;font-weight:700;margin-left:3px;color:rgba(255,255,255,.66);letter-spacing:0;}
+.pstat__label{
+  margin-top:5px;font-size:clamp(8px,.63vw,10px);font-weight:700;line-height:1.2;
+  text-transform:uppercase;letter-spacing:.09em;color:rgba(255,255,255,.62);
 }
 
-/* project list */
-.projects{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;}
-.projects__head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
-.projects__list{
-  flex:1 1 auto;min-height:0;overflow:hidden;
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  grid-auto-rows:minmax(min-content,1fr);
-  gap:0 clamp(10px,1.2vw,20px);
-  align-content:stretch;
+/* nav strip */
+.nav{flex:0 0 auto;display:flex;align-items:center;gap:clamp(8px,1vw,14px);padding:clamp(7px,1vh,11px) clamp(11px,1.1vw,16px);}
+.nav__btn{
+  appearance:none;width:26px;height:26px;flex:0 0 auto;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;
+  display:flex;align-items:center;justify-content:center;line-height:1;font-size:13px;
+  transition:background .18s ease;
 }
-.proj{
-  display:flex;align-items:center;gap:8px;width:100%;
-  appearance:none;background:none;border:0;border-radius:3px;
-  padding:clamp(3px,.52vh,6px) 6px;color:#fff;text-align:left;cursor:pointer;
-  border-bottom:1px solid rgba(255,255,255,.07);
-  transition:background .16s ease;
+.nav__btn:hover{background:rgba(255,255,255,.2);}
+.nav__btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+.nav__ticks{flex:1 1 auto;display:flex;gap:3px;min-width:0;}
+.tick{
+  appearance:none;border:0;padding:0;cursor:pointer;flex:1 1 0;min-width:0;height:16px;
+  background:none;position:relative;
 }
-.proj:last-child{border-bottom:0;}
-.proj:hover,.proj.is-on{background:rgba(255,255,255,.1);}
-.proj:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;}
-.proj.is-dim{opacity:.26;}
-.proj__dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto;}
-.proj__dot--approx{box-shadow:inset 0 0 0 1px rgba(0,26,72,.9);opacity:.55;}
-.proj__name{
-  flex:1 1 auto;min-width:0;font-size:clamp(10px,.8vw,13px);font-weight:400;color:#fff;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+.tick::before{
+  content:'';position:absolute;left:0;right:0;top:6px;height:3px;border-radius:2px;
+  background:rgba(255,255,255,.2);transition:background .2s ease;
 }
-.proj__name i{font-style:normal;color:rgba(255,255,255,.5);}
-.proj__mw{
-  flex:0 0 auto;font-size:clamp(10px,.82vw,13px);font-weight:700;
-  font-variant-numeric:tabular-nums;color:rgba(255,255,255,.92);
+.tick:hover::before{background:rgba(255,255,255,.45);}
+.tick.is-sel::before{background:currentColor;}
+.tick:focus-visible{outline:2px solid var(--blue);outline-offset:1px;border-radius:2px;}
+.tick__timer{
+  position:absolute;left:0;top:6px;height:3px;border-radius:2px;width:0;
+  background:currentColor;animation:navTimerFill 6000ms linear forwards;
 }
-.proj__mw small{font-size:.72em;font-weight:400;color:rgba(255,255,255,.56);margin-left:2px;}
+.nav.is-paused .tick__timer{animation-play-state:paused;}
+.nav__count{
+  flex:0 0 auto;font-size:clamp(9px,.7vw,11px);font-weight:700;letter-spacing:.1em;
+  color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums;
+}
 
-/* in construction */
-.constr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1vw,16px);}
+/* construction strip */
+.constr{display:grid;grid-template-columns:clamp(68px,6vw,92px) repeat(3,minmax(0,1fr));
+  gap:clamp(10px,1.2vw,20px);align-items:center;
+  padding:clamp(8px,1.1vh,13px) clamp(11px,1.1vw,16px);}
+.constr__head{
+  font-size:clamp(8px,.63vw,10px);font-weight:700;text-transform:uppercase;letter-spacing:.12em;
+  color:var(--blue);line-height:1.3;min-width:0;
+}
 .constr__item{min-width:0;}
-.constr__mw{font-size:clamp(13px,1.25vw,20px);font-weight:700;line-height:1;letter-spacing:-.01em;}
+.constr__mw{font-size:clamp(12px,1.15vw,19px);font-weight:700;line-height:1;letter-spacing:-.01em;}
 .constr__mw small{font-size:.54em;margin-left:3px;color:rgba(255,255,255,.66);}
 .constr__name{
-  margin-top:4px;font-size:clamp(8px,.63vw,10px);font-weight:700;line-height:1.2;
-  text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.72);
+  margin-top:3px;font-size:clamp(8px,.6vw,10px);font-weight:700;line-height:1.2;
+  text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.7);
 }
 
 /* ---------- footnote ---------- */
 .footnote{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
 .footnote__note{
-  margin:0;font-size:clamp(9px,.68vw,11px);line-height:1.5;color:rgba(255,255,255,.56);max-width:72ch;
+  margin:0;font-size:clamp(9px,.68vw,11px);line-height:1.5;color:rgba(255,255,255,.56);max-width:60ch;
 }
 .footnote__note b{color:rgba(255,255,255,.8);font-weight:700;}
-.footnote__key{display:flex;align-items:center;gap:7px;font-size:clamp(9px,.68vw,11px);color:rgba(255,255,255,.56);}
-.footnote__keydot{
-  width:9px;height:9px;border-radius:50%;flex:0 0 auto;
-  border:1px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.2);
-}
+.legend{display:flex;align-items:center;gap:clamp(8px,1vw,15px);flex-wrap:wrap;}
+.legend__item{display:flex;align-items:center;gap:6px;font-size:clamp(9px,.66vw,11px);color:rgba(255,255,255,.62);}
+.legend__dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex:0 0 auto;}
+.legend__dot--approx{background:rgba(255,255,255,.2);border:1px dashed rgba(255,255,255,.75);}
 
 @media (max-width:900px){
   html,body{overflow:auto;}
   .stage{height:auto;min-height:100vh;grid-template-rows:auto auto auto;}
   .board{grid-template-columns:minmax(0,1fr);}
-  .mapwrap{height:52vh;}
-  .projects__list{grid-template-columns:minmax(0,1fr);overflow:visible;}
-  .mix{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .mapwrap{height:48vh;}
+  .constr{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .constr__head{grid-column:1 / -1;max-width:none;}
 }
 @media (prefers-reduced-motion:reduce){
   .stage__dots{animation:none;}
-  .marker.is-on .marker__ring{animation:none;opacity:.5;}
+  .marker.is-sel .marker__ring{animation:none;opacity:.5;}
+  .tick__timer{animation:none;width:100%;}
   *{transition-duration:.001ms !important;}
 }
 </style>
@@ -249,12 +288,6 @@ button{font-family:inherit;}
   <main class="board">
     <figure class="mapwrap" id="mapwrap">
       <svg id="map" role="img" aria-label="Map of South Africa showing ENGIE renewable energy and flexible generation project sites" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <filter id="mapGlow" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="6" result="b"></feGaussianBlur>
-            <feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
-          </filter>
-        </defs>
         <g id="mapProvs"></g>
         <g id="mapMarkers"></g>
       </svg>
@@ -262,23 +295,48 @@ button{font-family:inherit;}
     </figure>
 
     <div class="panel">
-      <section class="glass-card">
-        <h2 class="card__heading">Capacity by technology</h2>
-        <div class="mix" id="mix" role="group" aria-label="Filter projects by technology"></div>
-      </section>
-
-      <section class="glass-card projects">
-        <div class="projects__head">
-          <h2 class="card__heading">Project sites (<span id="projListCount">0</span>)</h2>
-          <button class="card__heading" id="clearFilter" hidden
-                  style="background:none;border:0;cursor:pointer;color:var(--green);padding:0;">Show all</button>
+      <section class="glass-card pcard" id="pcard" aria-live="polite">
+        <div class="tile">
+          <div class="tile__art" id="tileArt" aria-hidden="true"></div>
+          <div class="tile__wash" aria-hidden="true"></div>
+          <div class="tile__chips">
+            <span class="chip" id="chipTech"><span class="chip__dot" aria-hidden="true"></span><span id="chipTechName"></span></span>
+            <span class="chip chip--status" id="chipStatus"></span>
+          </div>
         </div>
-        <div class="projects__list" id="projList"></div>
+        <div class="pbody">
+          <p class="pcard__eyebrow">Project site</p>
+          <h2 class="pcard__name" id="pName"></h2>
+          <p class="pcard__meta" id="pMeta"></p>
+          <div class="pcard__rule" aria-hidden="true"></div>
+          <p class="pcard__desc" id="pDesc"></p>
+          <p class="pcard__note" id="pNote"></p>
+          <div class="pstats">
+            <div class="pstat">
+              <div class="pstat__value"><span id="sCap">0</span><small>MW</small></div>
+              <div class="pstat__label">Installed capacity</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat__value"><span id="sShare">0</span><small>%</small></div>
+              <div class="pstat__label">Of SA portfolio</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat__value" id="sRank"></div>
+              <div class="pstat__label">By capacity</div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section class="glass-card">
-        <h2 class="card__heading">In construction</h2>
-        <div class="constr" id="constr"></div>
+      <nav class="glass-card nav" id="nav" aria-label="Project navigation">
+        <button class="nav__btn" id="prevBtn" type="button" aria-label="Previous project">&#8249;</button>
+        <div class="nav__ticks" id="ticks"></div>
+        <button class="nav__btn" id="nextBtn" type="button" aria-label="Next project">&#8250;</button>
+        <span class="nav__count" id="navCount"></span>
+      </nav>
+
+      <section class="glass-card constr" id="constr">
+        <div class="constr__head">In construction</div>
       </section>
     </div>
   </main>
@@ -287,9 +345,9 @@ button{font-family:inherit;}
     <p class="footnote__note">
       ENGIE is proud to be supporting South Africa&rsquo;s energy transition &mdash; combining utility-scale
       renewables with the flexible generation that keeps the grid stable.
-      <b>Corona (240&nbsp;MW) is in development</b> and is included in the total portfolio figure but not in capacity in operation.
+      <b>Corona (240&nbsp;MW) is in development</b> and counts towards the total portfolio, not capacity in operation.
     </p>
-    <p class="footnote__key"><span class="footnote__keydot" aria-hidden="true"></span> Dashed marker &mdash; site location indicative, to be confirmed</p>
+    <div class="legend" id="legend"></div>
   </footer>
 </div>
 
@@ -299,31 +357,51 @@ button{font-family:inherit;}
 (function () {
   'use strict';
 
+  var AUTO_ADVANCE_MS = 6000;
+
+  /* Technology descriptions state how the technology works. They are
+     deliberately generic: nothing here claims a site-specific fact that
+     is not already in the data below. */
   var TECH = {
-    csp:    { name: 'Solar CSP',   color: 'var(--t-csp)' },
-    pv:     { name: 'Solar PV',    color: 'var(--t-pv)' },
-    wind:   { name: 'Wind',        color: 'var(--t-wind)' },
-    flex:   { name: 'Flexible Gen', color: 'var(--t-flex)' },
-    hybrid: { name: 'Hybrid',      color: 'var(--t-hybrid)' }
+    csp: {
+      name: 'Solar CSP', color: 'var(--t-csp)',
+      blurb: 'Concentrated solar power: fields of mirrors track the sun and focus its heat to raise steam, driving a conventional turbine. Paired with thermal storage, the heat collected by day can keep generating well after sunset.'
+    },
+    pv: {
+      name: 'Solar PV', color: 'var(--t-pv)',
+      blurb: 'Utility-scale photovoltaics convert sunlight straight into electricity, with no fuel, no water and no emissions in operation. Output follows the sun, feeding the national grid through the middle of the day when demand runs high.'
+    },
+    wind: {
+      name: 'Wind', color: 'var(--t-wind)',
+      blurb: 'Onshore wind turbines turn the steady coastal and inland winds into clean electricity. Wind generation often peaks in the evening and overnight, complementing solar across the daily demand curve.'
+    },
+    flex: {
+      name: 'Flexible Generation', color: 'var(--t-flex)',
+      blurb: 'Fast-start peaking plant that can be brought online within minutes to hold the grid steady when demand spikes or renewable output dips &mdash; the flexibility that lets more renewables connect.'
+    },
+    hybrid: {
+      name: 'Hybrid', color: 'var(--t-hybrid)',
+      blurb: 'Solar, wind and battery storage combined on a single site, so the plant can shape and firm its own output and deliver dispatchable renewable power rather than whatever the weather gives.'
+    }
   };
 
   // mw: nameplate as published on the ENGIE South Africa portfolio sheet.
-  // approx:true  => the SITE COORDINATES are indicative, not the capacity.
+  // approx:true => the SITE COORDINATES are indicative, not the capacity.
   var PROJECTS = [
-    { id:'xina',        name:'Xina Solar One',          mw:100, tech:'csp',    lat:-28.95, lon:19.60, prov:'Northern Cape' },
-    { id:'kathu',       name:'Kathu Solar',             mw:100, tech:'csp',    lat:-27.63, lon:23.05, prov:'Northern Cape' },
-    { id:'konkoonsies', name:'Konkoonsies II Solar Farm', mw:75, tech:'pv',    lat:-29.17, lon:19.42, prov:'Northern Cape' },
-    { id:'aggeneys',    name:'Aggeneys Solar Farm',      mw:46, tech:'pv',     lat:-29.20, lon:18.83, prov:'Northern Cape' },
-    { id:'mbp',         name:'MBP Solar',                mw:75, tech:'pv',     lat:-28.60, lon:21.40, prov:'Northern Cape', approx:true },
-    { id:'graspan',     name:'Graspan',                  mw:75, tech:'pv',     lat:-30.60, lon:24.00, prov:'Northern Cape', approx:true },
-    { id:'grootspruit', name:'Grootspruit',              mw:75, tech:'pv',     lat:-28.20, lon:28.35, prov:'Free State',    approx:true },
-    { id:'corona',      name:'Corona',                   mw:240, tech:'pv',    lat:-29.10, lon:21.90, prov:'Northern Cape', approx:true, dev:true },
-    { id:'aurora',      name:'Aurora',                   mw:95, tech:'wind',   lat:-32.71, lon:18.48, prov:'Western Cape' },
-    { id:'excelsior',   name:'Excelsior Wind Farm',      mw:32, tech:'wind',   lat:-34.12, lon:20.58, prov:'Western Cape' },
-    { id:'goldenvalley',name:'Golden Valley Wind Farm',  mw:120, tech:'wind',  lat:-32.62, lon:25.92, prov:'Eastern Cape' },
-    { id:'oya',         name:'Oya Hybrid Power',         mw:128, tech:'hybrid', lat:-33.05, lon:20.52, prov:'Northern Cape' },
-    { id:'dedisa',      name:'Dedisa',                   mw:335, tech:'flex',  lat:-33.78, lon:25.68, prov:'Eastern Cape' },
-    { id:'avon',        name:'Avon Peaking Power',       mw:670, tech:'flex',  lat:-29.47, lon:31.15, prov:'KwaZulu-Natal' }
+    { id:'avon',        name:'Avon Peaking Power',        mw:670, tech:'flex',   lat:-29.47, lon:31.15, prov:'KwaZulu-Natal' },
+    { id:'dedisa',      name:'Dedisa',                    mw:335, tech:'flex',   lat:-33.78, lon:25.68, prov:'Eastern Cape' },
+    { id:'corona',      name:'Corona',                    mw:240, tech:'pv',     lat:-29.10, lon:21.90, prov:'Northern Cape', approx:true, dev:true },
+    { id:'oya',         name:'Oya Hybrid Power',          mw:128, tech:'hybrid', lat:-33.05, lon:20.52, prov:'Northern Cape' },
+    { id:'goldenvalley',name:'Golden Valley Wind Farm',   mw:120, tech:'wind',   lat:-32.62, lon:25.92, prov:'Eastern Cape' },
+    { id:'xina',        name:'Xina Solar One',            mw:100, tech:'csp',    lat:-28.95, lon:19.60, prov:'Northern Cape' },
+    { id:'kathu',       name:'Kathu Solar',               mw:100, tech:'csp',    lat:-27.63, lon:23.05, prov:'Northern Cape' },
+    { id:'aurora',      name:'Aurora',                    mw:95,  tech:'wind',   lat:-32.71, lon:18.48, prov:'Western Cape' },
+    { id:'konkoonsies', name:'Konkoonsies II Solar Farm', mw:75,  tech:'pv',     lat:-29.17, lon:19.42, prov:'Northern Cape' },
+    { id:'mbp',         name:'MBP Solar',                 mw:75,  tech:'pv',     lat:-28.60, lon:21.40, prov:'Northern Cape', approx:true },
+    { id:'graspan',     name:'Graspan',                   mw:75,  tech:'pv',     lat:-30.60, lon:24.00, prov:'Northern Cape', approx:true },
+    { id:'grootspruit', name:'Grootspruit',               mw:75,  tech:'pv',     lat:-28.20, lon:28.35, prov:'Free State',    approx:true },
+    { id:'aggeneys',    name:'Aggeneys Solar Farm',       mw:46,  tech:'pv',     lat:-29.20, lon:18.83, prov:'Northern Cape' },
+    { id:'excelsior',   name:'Excelsior Wind Farm',       mw:32,  tech:'wind',   lat:-34.12, lon:20.58, prov:'Western Cape' }
   ];
 
   var CONSTRUCTION = [
@@ -331,6 +409,85 @@ button{font-family:inherit;}
     { mw:86,  unit:'MW',    name:'Wind' },
     { mw:92,  unit:'MW DC', name:'Battery Storage' }
   ];
+
+  /* ---------- tile artwork: one stylised illustration per technology ----------
+     Illustrations, not photographs — they depict the technology, and make no
+     claim to be a picture of the specific site. */
+  var ART = {
+    csp:
+      '<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet">' +
+        '<circle cx="330" cy="40" r="17" fill="currentColor" opacity=".9"/>' +
+        '<g stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".55">' +
+          '<path d="M330 10v-8M330 78v8M300 40h-8M368 40h8M309 19l-6-6M351 61l6 6M351 19l6-6M309 61l-6 6"/>' +
+        '</g>' +
+        '<g stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" opacity=".92">' +
+          '<path d="M30 122q34-54 68 0"/><path d="M128 122q34-54 68 0"/><path d="M226 122q34-54 68 0"/>' +
+        '</g>' +
+        '<g stroke="currentColor" stroke-width="1.6" opacity=".5">' +
+          '<path d="M64 95v27M162 95v27M260 95v27"/>' +
+        '</g>' +
+        '<path d="M0 132h400" stroke="#fff" stroke-width="1.2" opacity=".22"/>' +
+      '</svg>',
+    pv:
+      '<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet">' +
+        '<circle cx="334" cy="36" r="15" fill="currentColor" opacity=".85"/>' +
+        '<g fill="currentColor" opacity=".9">' +
+          '<path d="M24 118l20-50h84l-20 50z"/><path d="M150 118l20-50h84l-20 50z"/><path d="M276 118l20-50h84l-20 50z"/>' +
+        '</g>' +
+        '<g stroke="#002A6E" stroke-width="1.6" opacity=".55">' +
+          '<path d="M44 93h84M66 68L46 118M94 68L74 118M170 93h84M192 68l-20 50M220 68l-20 50M296 93h84M318 68l-20 50M346 68l-20 50"/>' +
+        '</g>' +
+        '<g stroke="currentColor" stroke-width="2" opacity=".55"><path d="M70 118v12M196 118v12M322 118v12"/></g>' +
+        '<path d="M0 132h400" stroke="#fff" stroke-width="1.2" opacity=".22"/>' +
+      '</svg>',
+    wind:
+      '<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet">' +
+        '<g stroke="currentColor" fill="none" stroke-linecap="round">' +
+          '<g stroke-width="3.4" opacity=".95">' +
+            '<path d="M110 60v72"/><path d="M110 60l0-34M110 60l30 17M110 60l-30 17"/>' +
+          '</g>' +
+          '<g stroke-width="2.6" opacity=".72">' +
+            '<path d="M220 76v56"/><path d="M220 76l0-26M220 76l23 13M220 76l-23 13"/>' +
+          '</g>' +
+          '<g stroke-width="2.2" opacity=".55">' +
+            '<path d="M310 88v44"/><path d="M310 88l0-21M310 88l18 10M310 88l-18 10"/>' +
+          '</g>' +
+        '</g>' +
+        '<circle cx="110" cy="60" r="4" fill="currentColor"/>' +
+        '<circle cx="220" cy="76" r="3" fill="currentColor" opacity=".72"/>' +
+        '<circle cx="310" cy="88" r="2.6" fill="currentColor" opacity=".55"/>' +
+        '<path d="M0 132h400" stroke="#fff" stroke-width="1.2" opacity=".22"/>' +
+      '</svg>',
+    flex:
+      '<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet">' +
+        '<g fill="currentColor" opacity=".9">' +
+          '<path d="M44 132V86h104v46z"/>' +                       /* turbine hall */
+          '<path d="M148 132V72h58v60z"/>' +                       /* taller bay   */
+          '<path d="M222 132V48h20v84z"/>' +                       /* stack 1      */
+          '<path d="M252 132V62h16v70z"/>' +                       /* stack 2      */
+        '</g>' +
+        '<g stroke="#002A6E" stroke-width="1.8" opacity=".45">' +
+          '<path d="M44 104h104M44 118h104M148 92h58M148 110h58"/>' +
+        '</g>' +
+        '<g stroke="currentColor" stroke-width="2.4" opacity=".45" fill="none" stroke-linecap="round">' +
+          '<path d="M232 40q0-12 11-12M260 54q0-9 9-9"/>' +         /* vapour wisps */
+        '</g>' +
+        '<path d="M330 30l-28 50h21l-11 42 33-54h-22z" fill="currentColor" opacity=".95"/>' +
+        '<path d="M0 132h400" stroke="#fff" stroke-width="1.2" opacity=".22"/>' +
+      '</svg>',
+    hybrid:
+      '<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet">' +
+        '<g stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="3" opacity=".92">' +
+          '<path d="M84 62v70"/><path d="M84 62l0-30M84 62l26 15M84 62l-26 15"/>' +
+        '</g>' +
+        '<circle cx="84" cy="62" r="3.6" fill="currentColor"/>' +
+        '<path d="M160 120l18-46h76l-18 46z" fill="currentColor" opacity=".9"/>' +
+        '<g stroke="#002A6E" stroke-width="1.5" opacity=".55"><path d="M178 97h76M198 74l-18 46M226 74l-18 46"/></g>' +
+        '<g fill="currentColor" opacity=".9"><rect x="296" y="72" width="62" height="48" rx="4"/><rect x="316" y="64" width="9" height="8" rx="2"/><rect x="332" y="64" width="9" height="8" rx="2"/></g>' +
+        '<path d="M330 82l-10 18h9l-6 16 17-24h-10z" fill="#002A6E" opacity=".75"/>' +
+        '<path d="M0 132h400" stroke="#fff" stroke-width="1.2" opacity=".22"/>' +
+      '</svg>'
+  };
 
   var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var hasGsap = typeof window.gsap !== 'undefined';
@@ -341,29 +498,34 @@ button{font-family:inherit;}
     provs: document.getElementById('mapProvs'),
     markers: document.getElementById('mapMarkers'),
     label: document.getElementById('mapLabel'),
-    mix: document.getElementById('mix'),
-    list: document.getElementById('projList'),
-    listCount: document.getElementById('projListCount'),
+    tileArt: document.getElementById('tileArt'),
+    chipTech: document.getElementById('chipTech'),
+    chipTechName: document.getElementById('chipTechName'),
+    chipStatus: document.getElementById('chipStatus'),
+    pName: document.getElementById('pName'),
+    pMeta: document.getElementById('pMeta'),
+    pDesc: document.getElementById('pDesc'),
+    pNote: document.getElementById('pNote'),
+    sCap: document.getElementById('sCap'),
+    sShare: document.getElementById('sShare'),
+    sRank: document.getElementById('sRank'),
+    nav: document.getElementById('nav'),
+    ticks: document.getElementById('ticks'),
+    navCount: document.getElementById('navCount'),
+    prevBtn: document.getElementById('prevBtn'),
+    nextBtn: document.getElementById('nextBtn'),
     constr: document.getElementById('constr'),
-    clear: document.getElementById('clearFilter'),
+    legend: document.getElementById('legend'),
     totalMW: document.getElementById('totalMW'),
     opMW: document.getElementById('opMW'),
     projCount: document.getElementById('projCount')
   };
 
   var NS = 'http://www.w3.org/2000/svg';
-  var active = null;   // project id under cursor / keyboard focus
-  var filter = null;   // tech key, or null for all
+  var index = 0, timer = null, paused = false;
 
-  /* ---------- derived figures ---------- */
   var totalMW = PROJECTS.reduce(function (s, p) { return s + p.mw; }, 0);
   var opMW = PROJECTS.reduce(function (s, p) { return s + (p.dev ? 0 : p.mw); }, 0);
-
-  var byTech = Object.keys(TECH).map(function (k) {
-    var items = PROJECTS.filter(function (p) { return p.tech === k; });
-    return { key:k, name:TECH[k].name, color:TECH[k].color,
-             mw:items.reduce(function (s, p) { return s + p.mw; }, 0), count:items.length };
-  });
 
   /* ---------- map ---------- */
   var VB = window.ZA_GEO.viewBox.split(' ').map(Number);
@@ -381,7 +543,7 @@ button{font-family:inherit;}
   function radius(mw) { return 3.4 + Math.sqrt(mw / maxMW) * 6.2; }
 
   var markerEls = {};
-  PROJECTS.forEach(function (p) {
+  PROJECTS.forEach(function (p, i) {
     var pt = window.ZA_PROJECT(p.lat, p.lon);
     p.x = pt.x; p.y = pt.y;
     var r = radius(p.mw);
@@ -414,54 +576,28 @@ button{font-family:inherit;}
     el.markers.appendChild(g);
     markerEls[p.id] = g;
 
-    g.addEventListener('mouseenter', function () { setActive(p.id); });
-    g.addEventListener('mouseleave', function () { setActive(null); });
-    g.addEventListener('focus', function () { setActive(p.id); });
-    g.addEventListener('blur', function () { setActive(null); });
-    g.addEventListener('click', function () { toggleFilter(p.tech); });
+    g.addEventListener('mouseenter', function () { showLabel(i); });
+    g.addEventListener('mouseleave', function () { hideLabel(); });
+    g.addEventListener('focus', function () { showLabel(i); });
+    g.addEventListener('blur', function () { hideLabel(); });
+    g.addEventListener('click', function () { select(i, true); });
     g.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleFilter(p.tech); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(i, true); }
     });
   });
 
-  /* ---------- technology mix ---------- */
-  byTech.forEach(function (t) {
+  /* ---------- nav ticks ---------- */
+  PROJECTS.forEach(function (p, i) {
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'mix__item';
-    b.style.color = t.color;
-    b.setAttribute('data-tech', t.key);
-    b.setAttribute('aria-pressed', 'false');
-    b.innerHTML =
-      '<span class="mix__swatch" aria-hidden="true"></span>' +
-      '<span class="mix__mw" data-mw="' + t.mw + '">0<small>MW</small></span>' +
-      '<span class="mix__name">' + t.name + ' &middot; ' + t.count + '</span>';
-    b.addEventListener('click', function () { toggleFilter(t.key); });
-    el.mix.appendChild(b);
-  });
-
-  /* ---------- project list ---------- */
-  var rowEls = {};
-  PROJECTS.slice().sort(function (a, b) { return b.mw - a.mw; }).forEach(function (p) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'proj';
+    b.className = 'tick';
     b.style.color = TECH[p.tech].color;
-    b.setAttribute('data-id', p.id);
-    b.innerHTML =
-      '<span class="proj__dot' + (p.approx ? ' proj__dot--approx' : '') + '" aria-hidden="true"></span>' +
-      '<span class="proj__name">' + p.name + (p.dev ? ' <i>&middot; in development</i>' : '') + '</span>' +
-      '<span class="proj__mw">' + p.mw + '<small>MW</small></span>';
-    b.addEventListener('mouseenter', function () { setActive(p.id); });
-    b.addEventListener('mouseleave', function () { setActive(null); });
-    b.addEventListener('focus', function () { setActive(p.id); });
-    b.addEventListener('blur', function () { setActive(null); });
-    b.addEventListener('click', function () { toggleFilter(p.tech); });
-    el.list.appendChild(b);
-    rowEls[p.id] = b;
+    b.setAttribute('aria-label', 'Show ' + p.name);
+    b.addEventListener('click', function () { select(i, true); });
+    el.ticks.appendChild(b);
   });
 
-  /* ---------- in construction ---------- */
+  /* ---------- construction + legend ---------- */
   CONSTRUCTION.forEach(function (c) {
     var d = document.createElement('div');
     d.className = 'constr__item';
@@ -470,67 +606,133 @@ button{font-family:inherit;}
     el.constr.appendChild(d);
   });
 
-  /* ---------- interaction ---------- */
-  function setActive(id) {
-    if (active === id) return;
-    active = id;
-    PROJECTS.forEach(function (p) {
-      markerEls[p.id].classList.toggle('is-on', p.id === id);
-      rowEls[p.id].classList.toggle('is-on', p.id === id);
-    });
-    lightProvince(id);
-    positionLabel(id);
-  }
+  Object.keys(TECH).forEach(function (k) {
+    var s = document.createElement('span');
+    s.className = 'legend__item';
+    s.style.color = TECH[k].color;
+    s.innerHTML = '<span class="legend__dot" aria-hidden="true"></span>' +
+                  '<span style="color:rgba(255,255,255,.62)">' + TECH[k].name + '</span>';
+    el.legend.appendChild(s);
+  });
+  var approxKey = document.createElement('span');
+  approxKey.className = 'legend__item';
+  approxKey.innerHTML = '<span class="legend__dot legend__dot--approx" aria-hidden="true"></span>' +
+                        '<span>Location indicative</span>';
+  el.legend.appendChild(approxKey);
 
-  function lightProvince(id) {
-    var p = id && PROJECTS.filter(function (q) { return q.id === id; })[0];
+  /* ---------- select one project ---------- */
+  function select(i, userDriven) {
+    index = (i + PROJECTS.length) % PROJECTS.length;
+    var p = PROJECTS[index];
+    var tech = TECH[p.tech];
+
+    // map
+    PROJECTS.forEach(function (q) {
+      markerEls[q.id].classList.toggle('is-sel', q.id === p.id);
+      markerEls[q.id].classList.toggle('is-rest', q.id !== p.id);
+    });
     Array.prototype.forEach.call(el.provs.children, function (node) {
-      node.classList.toggle('is-lit', !!p && node.getAttribute('data-prov') === p.prov);
+      node.classList.toggle('is-lit', node.getAttribute('data-prov') === p.prov);
+    });
+
+    // tile + copy
+    el.tileArt.innerHTML = ART[p.tech];
+    el.tileArt.style.color = tech.color;
+    el.chipTech.style.color = tech.color;
+    el.chipTechName.textContent = tech.name;
+    el.chipStatus.textContent = p.dev ? 'In development' : 'In operation';
+    el.pName.textContent = p.name;
+    el.pMeta.innerHTML = '<b style="color:' + tech.color + '">' + tech.name + '</b> &middot; ' + p.prov;
+    el.pDesc.innerHTML = tech.blurb;
+    el.pNote.innerHTML = p.approx
+      ? '&#9671; Site location on the map is indicative and awaiting confirmation.'
+      : '';
+
+    // stats
+    var rank = PROJECTS.slice().sort(function (a, b) { return b.mw - a.mw; })
+                 .findIndex(function (q) { return q.id === p.id; }) + 1;
+    setValue(el.sCap, p.mw, function (v) { return Math.round(v).toLocaleString('en-US'); });
+    setValue(el.sShare, p.mw / totalMW * 100, function (v) { return v.toFixed(1); });
+    el.sRank.textContent = '#' + rank;
+
+    // ticks
+    Array.prototype.forEach.call(el.ticks.children, function (t, n) {
+      t.classList.toggle('is-sel', n === index);
+    });
+    el.navCount.textContent = (index + 1) + ' / ' + PROJECTS.length;
+
+    if (!REDUCED && hasGsap) {
+      window.gsap.fromTo('.pbody > *', { y: 8, opacity: 0 },
+        { y: 0, opacity: 1, duration: .4, stagger: .035, ease: 'power2.out', overwrite: true });
+      window.gsap.fromTo(el.tileArt, { opacity: 0, scale: 1.05 },
+        { opacity: 1, scale: 1, duration: .5, ease: 'power2.out', overwrite: true });
+    }
+
+    restartTimer();
+    if (userDriven) hideLabel();
+  }
+
+  function setValue(node, target, fmt) {
+    if (REDUCED || !hasGsap) { node.textContent = fmt(target); return; }
+    var o = { v: 0 };
+    window.gsap.to(o, {
+      v: target, duration: .9, ease: 'power2.out', overwrite: true,
+      onUpdate: function () { node.textContent = fmt(o.v); }
     });
   }
 
-  function positionLabel(id) {
-    if (!id) { el.label.classList.remove('is-on'); return; }
-    var p = PROJECTS.filter(function (q) { return q.id === id; })[0];
+  /* ---------- hover label ---------- */
+  function showLabel(i) {
+    var p = PROJECTS[i];
     var box = el.map.getBoundingClientRect();
     var wrap = el.mapwrap.getBoundingClientRect();
-    // viewBox is rendered with xMidYMid meet, so work out the real drawn scale.
+    // viewBox renders with xMidYMid meet, so work out the real drawn scale.
     var scale = Math.min(box.width / VB[2], box.height / VB[3]);
     var offX = box.left + (box.width - VB[2] * scale) / 2 - wrap.left;
     var offY = box.top + (box.height - VB[3] * scale) / 2 - wrap.top;
     el.label.style.left = (offX + (p.x - VB[0]) * scale) + 'px';
     el.label.style.top = (offY + (p.y - VB[1]) * scale) + 'px';
     el.label.innerHTML = '<b>' + p.name + '</b><span>' + p.mw + ' MW &middot; ' + TECH[p.tech].name +
-                         ' &middot; ' + p.prov + (p.approx ? ' &middot; location indicative' : '') + '</span>';
+                         (p.approx ? ' &middot; location indicative' : '') + '</span>';
     el.label.classList.add('is-on');
   }
+  function hideLabel() { el.label.classList.remove('is-on'); }
 
-  function toggleFilter(tech) { applyFilter(filter === tech ? null : tech); }
-
-  function applyFilter(tech) {
-    filter = tech;
-    PROJECTS.forEach(function (p) {
-      var dim = !!tech && p.tech !== tech;
-      markerEls[p.id].classList.toggle('is-dim', dim);
-      rowEls[p.id].classList.toggle('is-dim', dim);
+  /* ---------- auto advance ---------- */
+  function restartTimer() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    // The fill animation only restarts on a fresh element, so swap one in.
+    var old = el.ticks.children[index].querySelector('.tick__timer');
+    if (old) old.remove();
+    Array.prototype.forEach.call(el.ticks.children, function (t) {
+      var s = t.querySelector('.tick__timer'); if (s) s.remove();
     });
-    Array.prototype.forEach.call(el.mix.children, function (b) {
-      var on = b.getAttribute('data-tech') === tech;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    var shown = tech ? PROJECTS.filter(function (p) { return p.tech === tech; }).length : PROJECTS.length;
-    el.listCount.textContent = shown;
-    el.clear.hidden = !tech;
+    var span = document.createElement('span');
+    span.className = 'tick__timer';
+    el.ticks.children[index].appendChild(span);
+    if (!paused) timer = setTimeout(function () { select(index + 1); }, AUTO_ADVANCE_MS);
   }
 
-  el.clear.addEventListener('click', function () { applyFilter(null); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && filter) applyFilter(null);
-  });
-  window.addEventListener('resize', function () { if (active) positionLabel(active); });
+  function setPaused(on) {
+    paused = on;
+    el.nav.classList.toggle('is-paused', on);
+    if (on) { if (timer) { clearTimeout(timer); timer = null; } }
+    else { restartTimer(); }
+  }
 
-  /* ---------- counters ---------- */
+  el.prevBtn.addEventListener('click', function () { select(index - 1, true); });
+  el.nextBtn.addEventListener('click', function () { select(index + 1, true); });
+  document.getElementById('pcard').addEventListener('mouseenter', function () { setPaused(true); });
+  document.getElementById('pcard').addEventListener('mouseleave', function () { setPaused(false); });
+  el.nav.addEventListener('mouseenter', function () { setPaused(true); });
+  el.nav.addEventListener('mouseleave', function () { setPaused(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { select(index + 1, true); }
+    else if (e.key === 'ArrowLeft') { select(index - 1, true); }
+  });
+  window.addEventListener('resize', hideLabel);
+
+  /* ---------- totals ---------- */
   function countTo(node, target, fmt) {
     if (REDUCED || !hasGsap) { node.firstChild.nodeValue = fmt(target); return; }
     var o = { v: 0 };
@@ -540,8 +742,6 @@ button{font-family:inherit;}
     });
   }
   var asInt = function (v) { return Math.round(v).toLocaleString('en-US'); };
-
-  applyFilter(null);
   countTo(el.totalMW, totalMW, asInt);
   countTo(el.opMW, opMW, asInt);
   countTo(el.projCount, PROJECTS.length, asInt);
@@ -549,28 +749,11 @@ button{font-family:inherit;}
     countTo(n, Number(n.getAttribute('data-mw')), asInt);
   });
 
-  /* ---------- entrance ---------- */
   if (!REDUCED && hasGsap) {
-    window.gsap.from('.marker', { opacity: 0, duration: .5, stagger: .045, ease: 'power2.out', delay: .25 });
-    window.gsap.from('.panel .glass-card', { y: 14, opacity: 0, duration: .55, stagger: .09, ease: 'power2.out' });
+    window.gsap.from('.marker', { opacity: 0, duration: .5, stagger: .04, ease: 'power2.out', delay: .2 });
   }
 
-  /* Rows are painted then trimmed to whatever the card can actually hold, so the
-     page never scrolls and never clips a half-row. */
-  function fitList() {
-    if (window.innerWidth <= 900) return;
-    var card = el.list.parentNode;
-    var avail = card.clientHeight - el.list.offsetTop + card.offsetTop;
-    Array.prototype.forEach.call(el.list.children, function (r) { r.style.display = ''; });
-    var rows = Array.prototype.slice.call(el.list.children);
-    for (var i = rows.length; i > 2; i--) {
-      if (el.list.scrollHeight <= el.list.clientHeight) break;
-      rows[i - 1].style.display = 'none';
-    }
-  }
-  window.addEventListener('resize', fitList);
-  window.addEventListener('load', fitList);
-  fitList();
+  select(0);
 })();
 </script>
 </body>
