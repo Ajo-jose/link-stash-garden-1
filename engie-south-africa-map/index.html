@@ -93,10 +93,10 @@ button{font-family:inherit;}
 }
 .marker.is-sel .marker__ring{animation:markerPulse 1.5s ease-out infinite;stroke-width:3;fill-opacity:.3;}
 .marker.is-sel .marker__ring[data-ring="2"]{animation-delay:.75s;}
-.marker.is-sel .marker__dot{transform:scale(1.5);stroke-width:2.2;stroke:#fff;}
+.marker.is-sel .marker__dot{stroke-width:2.6;stroke:#fff;}
 .marker:focus{outline:none;}
 .marker:focus-visible .marker__dot{stroke:#fff;stroke-width:2.6;}
-@media (hover:hover){.marker:hover{opacity:1;}.marker:hover .marker__dot{transform:scale(1.4);stroke-width:2;}}
+@media (hover:hover){.marker:hover .marker__dot{stroke:#fff;stroke-width:2.2;}}
 
 .maplabel{
   position:absolute;pointer-events:none;z-index:3;
@@ -513,12 +513,12 @@ button{font-family:inherit;}
     el.provs.appendChild(path);
   });
 
-  var maxMW = Math.max.apply(null, PROJECTS.map(function (p) { return p.mw; }));
-  function radius(mw) { return 3.4 + Math.sqrt(mw / maxMW) * 6.2; }
+  // Every marker is the same size: capacity is shown on the card, not by dot size.
+  var MARKER_R = 7.5;
 
   var markerEls = {};
   PROJECTS.forEach(function (p, i) {
-    var r = radius(p.mw);
+    var r = MARKER_R;
 
     var g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'marker');
