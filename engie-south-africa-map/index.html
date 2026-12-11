@@ -20,8 +20,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Lato',sans-serif;bac
 button{font-family:inherit;}
 
 @keyframes engineBgDots{0%{background-position:0 0;}100%{background-position:36px 36px;}}
-@keyframes markerPulse{0%{transform:scale(.6);opacity:.7;}100%{transform:scale(2.1);opacity:0;}}
-@keyframes markerPulseSoft{0%{transform:scale(.7);opacity:.42;}100%{transform:scale(1.7);opacity:0;}}
+@keyframes markerPulse{0%{transform:scale(.8);opacity:1;}100%{transform:scale(3.4);opacity:0;}}
+@keyframes markerPulseSoft{0%{transform:scale(.8);opacity:.95;}100%{transform:scale(2.7);opacity:0;}}
 
 /* ---------- shell ---------- */
 .stage{
@@ -89,11 +89,12 @@ button{font-family:inherit;}
 /* Every site pulses — the dots are the whole data layer on this map, so none
    of them is ever dimmed. The selected one simply pulses harder and faster. */
 .marker__ring{
-  fill:none;stroke-width:1.4;vector-effect:non-scaling-stroke;
+  fill:currentColor;fill-opacity:.22;
+  stroke:currentColor;stroke-width:2.4;vector-effect:non-scaling-stroke;
   transform-box:fill-box;transform-origin:center;opacity:0;
-  animation:markerPulseSoft 2.9s ease-out infinite;
+  animation:markerPulseSoft 2.2s ease-out infinite;
 }
-.marker.is-sel .marker__ring{animation:markerPulse 1.7s ease-out infinite;stroke-width:2;}
+.marker.is-sel .marker__ring{animation:markerPulse 1.5s ease-out infinite;stroke-width:3;fill-opacity:.3;}
 .marker.is-sel .marker__dot{transform:scale(1.5);stroke-width:2.2;stroke:#fff;}
 .marker:focus{outline:none;}
 .marker:focus-visible .marker__dot{stroke:#fff;stroke-width:2.6;}
@@ -228,8 +229,9 @@ button{font-family:inherit;}
 }
 @media (prefers-reduced-motion:reduce){
   .stage__dots{animation:none;}
-  .marker__ring{animation:none;opacity:.42;}
-  .marker.is-sel .marker__ring{animation:none;opacity:.6;}
+  .marker__ring{animation:none;opacity:.5;transform:scale(1.7);}
+  .marker__ring[data-ring="2"]{display:none;}
+  .marker.is-sel .marker__ring{animation:none;opacity:.75;transform:scale(2.1);}
   *{transition-duration:.001ms !important;}
 }
 </style>
@@ -527,6 +529,9 @@ button{font-family:inherit;}
     ring.setAttribute('cx', p.x); ring.setAttribute('cy', p.y); ring.setAttribute('r', r);
     ring.setAttribute('stroke', 'currentColor');
     ring.style.animationDelay = (i * 0.19).toFixed(2) + 's';  // so they don't beat in unison
+    var ring2 = ring.cloneNode(false);                         // second ring, half a cycle behind
+    ring2.style.animationDelay = (i * 0.19 + 1.1).toFixed(2) + 's';
+    ring2.setAttribute('data-ring', '2');
 
     var dot = document.createElementNS(NS, 'circle');
     dot.setAttribute('class', 'marker__dot');
@@ -538,7 +543,7 @@ button{font-family:inherit;}
     hit.setAttribute('cx', p.x); hit.setAttribute('cy', p.y);
     hit.setAttribute('r', Math.max(r + 5, 11));
 
-    g.appendChild(ring); g.appendChild(dot); g.appendChild(hit);
+    g.appendChild(ring2); g.appendChild(ring); g.appendChild(dot); g.appendChild(hit);
     el.markers.appendChild(g);
     markerEls[p.id] = g;
 
