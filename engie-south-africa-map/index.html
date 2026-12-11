@@ -51,8 +51,11 @@ button{font-family:inherit;}
 }
 .masthead__title{margin:0;font-size:clamp(22px,2.5vw,40px);font-weight:700;line-height:1.08;letter-spacing:-.01em;}
 .masthead__title em{font-style:normal;color:var(--green);}
-.masthead__totals{display:flex;gap:clamp(14px,1.8vw,30px);align-items:flex-end;}
-.total{text-align:right;}
+.totals{
+  position:absolute;left:0;top:clamp(4px,1.2vh,16px);z-index:2;
+  display:flex;flex-direction:column;gap:clamp(16px,3.4vh,40px);
+}
+.total{text-align:left;}
 .total__value{font-size:clamp(22px,2.5vw,42px);font-weight:700;line-height:1;letter-spacing:-.02em;}
 .total__value small{font-size:.48em;font-weight:700;margin-left:4px;color:#fff;letter-spacing:0;}
 .total__label{
@@ -240,7 +243,11 @@ button{font-family:inherit;}
       <p class="masthead__eyebrow">Positive impact data for</p>
       <h1 class="masthead__title">South Africa <em>&mdash;</em> our portfolio</h1>
     </div>
-    <div class="masthead__totals">
+  </header>
+
+  <main class="board">
+    <figure class="mapwrap" id="mapwrap">
+      <div class="totals">
       <div class="total">
         <div class="total__value"><span id="totalMW">0</span><small>MW</small></div>
         <div class="total__label">Total portfolio</div>
@@ -254,10 +261,6 @@ button{font-family:inherit;}
         <div class="total__label">Projects</div>
       </div>
     </div>
-  </header>
-
-  <main class="board">
-    <figure class="mapwrap" id="mapwrap">
       <svg id="map" role="img" aria-label="Map of South Africa showing ENGIE renewable energy and flexible generation project sites" preserveAspectRatio="xMidYMid meet">
         <g id="mapProvs"></g>
         <g id="mapMarkers"></g>
