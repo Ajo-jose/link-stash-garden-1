@@ -21,7 +21,6 @@ button{font-family:inherit;}
 
 @keyframes engineBgDots{0%{background-position:0 0;}100%{background-position:36px 36px;}}
 @keyframes markerPulse{0%{transform:scale(.8);opacity:1;}100%{transform:scale(3.4);opacity:0;}}
-@keyframes markerPulseSoft{0%{transform:scale(.8);opacity:.95;}100%{transform:scale(2.7);opacity:0;}}
 
 /* ---------- shell ---------- */
 .stage{
@@ -86,15 +85,14 @@ button{font-family:inherit;}
   transition:transform .26s ease, stroke-width .2s ease;
   transform-box:fill-box;transform-origin:center;
 }
-/* Every site pulses — the dots are the whole data layer on this map, so none
-   of them is ever dimmed. The selected one simply pulses harder and faster. */
+/* Only the selected site pulses; the rest stay still. */
 .marker__ring{
   fill:currentColor;fill-opacity:.22;
   stroke:currentColor;stroke-width:2.4;vector-effect:non-scaling-stroke;
   transform-box:fill-box;transform-origin:center;opacity:0;
-  animation:markerPulseSoft 2.2s ease-out infinite;
 }
 .marker.is-sel .marker__ring{animation:markerPulse 1.5s ease-out infinite;stroke-width:3;fill-opacity:.3;}
+.marker.is-sel .marker__ring[data-ring="2"]{animation-delay:.75s;}
 .marker.is-sel .marker__dot{transform:scale(1.5);stroke-width:2.2;stroke:#fff;}
 .marker:focus{outline:none;}
 .marker:focus-visible .marker__dot{stroke:#fff;stroke-width:2.6;}
@@ -229,9 +227,8 @@ button{font-family:inherit;}
 }
 @media (prefers-reduced-motion:reduce){
   .stage__dots{animation:none;}
-  .marker__ring{animation:none;opacity:.5;transform:scale(1.7);}
-  .marker__ring[data-ring="2"]{display:none;}
   .marker.is-sel .marker__ring{animation:none;opacity:.75;transform:scale(2.1);}
+  .marker__ring[data-ring="2"]{display:none;}
   *{transition-duration:.001ms !important;}
 }
 </style>
@@ -528,9 +525,7 @@ button{font-family:inherit;}
     ring.setAttribute('class', 'marker__ring');
     ring.setAttribute('cx', p.x); ring.setAttribute('cy', p.y); ring.setAttribute('r', r);
     ring.setAttribute('stroke', 'currentColor');
-    ring.style.animationDelay = (i * 0.19).toFixed(2) + 's';  // so they don't beat in unison
-    var ring2 = ring.cloneNode(false);                         // second ring, half a cycle behind
-    ring2.style.animationDelay = (i * 0.19 + 1.1).toFixed(2) + 's';
+    var ring2 = ring.cloneNode(false);                         // second ring, half a cycle behind (selected only)
     ring2.setAttribute('data-ring', '2');
 
     var dot = document.createElementNS(NS, 'circle');
