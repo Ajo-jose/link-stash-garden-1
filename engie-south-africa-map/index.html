@@ -22,7 +22,6 @@ button{font-family:inherit;}
 @keyframes engineBgDots{0%{background-position:0 0;}100%{background-position:36px 36px;}}
 @keyframes markerPulse{0%{transform:scale(.6);opacity:.7;}100%{transform:scale(2.1);opacity:0;}}
 @keyframes markerPulseSoft{0%{transform:scale(.7);opacity:.42;}100%{transform:scale(1.7);opacity:0;}}
-@keyframes navTimerFill{0%{width:0%;}100%{width:100%;}}
 
 /* ---------- shell ---------- */
 .stage{
@@ -143,7 +142,7 @@ button{font-family:inherit;}
 }
 .tile__tint{position:absolute;inset:0;background:var(--navy);mix-blend-mode:color;opacity:0;transition:opacity .45s ease;}
 .tile.has-photo .tile__photo{opacity:1;}
-.tile.has-photo .tile__tint{opacity:.34;}
+.tile.has-photo .tile__tint{opacity:.16;}
 .tile.has-photo .tile__art{opacity:0;}
 .tile.has-photo .tile__wash{
   background:linear-gradient(180deg, rgba(0,26,72,.14) 0%, rgba(0,26,72,.5) 52%, rgba(0,26,72,.9) 100%);
@@ -199,38 +198,6 @@ button{font-family:inherit;}
   text-transform:uppercase;letter-spacing:.09em;color:rgba(255,255,255,.62);
 }
 
-/* nav strip */
-.nav{flex:0 0 auto;display:flex;align-items:center;gap:clamp(8px,1vw,14px);padding:clamp(7px,1vh,11px) clamp(11px,1.1vw,16px);}
-.nav__btn{
-  appearance:none;width:26px;height:26px;flex:0 0 auto;border-radius:50%;cursor:pointer;
-  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;
-  display:flex;align-items:center;justify-content:center;line-height:1;font-size:13px;
-  transition:background .18s ease;
-}
-.nav__btn:hover{background:rgba(255,255,255,.2);}
-.nav__btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
-.nav__ticks{flex:1 1 auto;display:flex;gap:3px;min-width:0;}
-.tick{
-  appearance:none;border:0;padding:0;cursor:pointer;flex:1 1 0;min-width:0;height:16px;
-  background:none;position:relative;
-}
-.tick::before{
-  content:'';position:absolute;left:0;right:0;top:6px;height:3px;border-radius:2px;
-  background:rgba(255,255,255,.2);transition:background .2s ease;
-}
-.tick:hover::before{background:rgba(255,255,255,.45);}
-.tick.is-sel::before{background:currentColor;}
-.tick:focus-visible{outline:2px solid var(--blue);outline-offset:1px;border-radius:2px;}
-.tick__timer{
-  position:absolute;left:0;top:6px;height:3px;border-radius:2px;width:0;
-  background:currentColor;animation:navTimerFill 6000ms linear forwards;
-}
-.nav.is-paused .tick__timer{animation-play-state:paused;}
-.nav__count{
-  flex:0 0 auto;font-size:clamp(9px,.7vw,11px);font-weight:700;letter-spacing:.1em;
-  color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums;
-}
-
 /* construction strip */
 .constr{display:grid;grid-template-columns:clamp(68px,6vw,92px) repeat(3,minmax(0,1fr));
   gap:clamp(10px,1.2vw,20px);align-items:center;
@@ -270,7 +237,6 @@ button{font-family:inherit;}
   .stage__dots{animation:none;}
   .marker__ring{animation:none;opacity:.42;}
   .marker.is-sel .marker__ring{animation:none;opacity:.6;}
-  .tick__timer{animation:none;width:100%;}
   *{transition-duration:.001ms !important;}
 }
 </style>
@@ -347,12 +313,6 @@ button{font-family:inherit;}
         </div>
       </section>
 
-      <nav class="glass-card nav" id="nav" aria-label="Project navigation">
-        <button class="nav__btn" id="prevBtn" type="button" aria-label="Previous project">&#8249;</button>
-        <div class="nav__ticks" id="ticks"></div>
-        <button class="nav__btn" id="nextBtn" type="button" aria-label="Next project">&#8250;</button>
-        <span class="nav__count" id="navCount"></span>
-      </nav>
 
       <section class="glass-card constr" id="constr">
         <div class="constr__head">In construction</div>
@@ -530,11 +490,6 @@ button{font-family:inherit;}
     sCap: document.getElementById('sCap'),
     sShare: document.getElementById('sShare'),
     sRank: document.getElementById('sRank'),
-    nav: document.getElementById('nav'),
-    ticks: document.getElementById('ticks'),
-    navCount: document.getElementById('navCount'),
-    prevBtn: document.getElementById('prevBtn'),
-    nextBtn: document.getElementById('nextBtn'),
     constr: document.getElementById('constr'),
     legend: document.getElementById('legend'),
     totalMW: document.getElementById('totalMW'),
@@ -608,17 +563,6 @@ button{font-family:inherit;}
     });
   });
 
-  /* ---------- nav ticks ---------- */
-  PROJECTS.forEach(function (p, i) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'tick';
-    b.style.color = TECH[p.tech].color;
-    b.setAttribute('aria-label', 'Show ' + p.name);
-    b.addEventListener('click', function () { select(i, true); });
-    el.ticks.appendChild(b);
-  });
-
   /* ---------- construction + legend ---------- */
   CONSTRUCTION.forEach(function (c) {
     var d = document.createElement('div');
@@ -677,12 +621,6 @@ button{font-family:inherit;}
     setValue(el.sShare, p.mw / totalMW * 100, function (v) { return v.toFixed(1); });
     el.sRank.textContent = '#' + rank;
 
-    // ticks
-    Array.prototype.forEach.call(el.ticks.children, function (t, n) {
-      t.classList.toggle('is-sel', n === index);
-    });
-    el.navCount.textContent = (index + 1) + ' / ' + PROJECTS.length;
-
     if (!REDUCED && hasGsap) {
       window.gsap.fromTo('.pbody > *', { y: 8, opacity: 0 },
         { y: 0, opacity: 1, duration: .4, stagger: .035, ease: 'power2.out', overwrite: true });
@@ -703,9 +641,9 @@ button{font-family:inherit;}
        flex: 'assets/tiles/flex.jpg',
        hybrid: 'assets/tiles/hybrid.jpg'  */
   var PHOTOS = {
-    // Placeholder: the project's own solar-field photo, standing in until the
-    // real per-technology photography lands in assets/tiles/.
-    pv: 'assets/tiles/pv.jpg'
+    // Placeholders until the real per-technology photography lands here.
+    pv:   'assets/tiles/pv.jpg',
+    wind: 'assets/tiles/wind.jpg'
   };
 
   function showPhoto(tech) {
@@ -760,31 +698,17 @@ button{font-family:inherit;}
   /* ---------- auto advance ---------- */
   function restartTimer() {
     if (timer) { clearTimeout(timer); timer = null; }
-    // The fill animation only restarts on a fresh element, so swap one in.
-    var old = el.ticks.children[index].querySelector('.tick__timer');
-    if (old) old.remove();
-    Array.prototype.forEach.call(el.ticks.children, function (t) {
-      var s = t.querySelector('.tick__timer'); if (s) s.remove();
-    });
-    var span = document.createElement('span');
-    span.className = 'tick__timer';
-    el.ticks.children[index].appendChild(span);
     if (!paused) timer = setTimeout(function () { select(index + 1); }, AUTO_ADVANCE_MS);
   }
 
   function setPaused(on) {
     paused = on;
-    el.nav.classList.toggle('is-paused', on);
     if (on) { if (timer) { clearTimeout(timer); timer = null; } }
     else { restartTimer(); }
   }
 
-  el.prevBtn.addEventListener('click', function () { select(index - 1, true); });
-  el.nextBtn.addEventListener('click', function () { select(index + 1, true); });
   document.getElementById('pcard').addEventListener('mouseenter', function () { setPaused(true); });
   document.getElementById('pcard').addEventListener('mouseleave', function () { setPaused(false); });
-  el.nav.addEventListener('mouseenter', function () { setPaused(true); });
-  el.nav.addEventListener('mouseleave', function () { setPaused(false); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowRight') { select(index + 1, true); }
     else if (e.key === 'ArrowLeft') { select(index - 1, true); }
